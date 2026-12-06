@@ -92,17 +92,27 @@ const loginPanel = document.getElementById('cloudLogin');
 const statusLine = document.getElementById('cloudStatus');
 const profileGate = document.getElementById('profileGate');
 const appPanel = document.getElementById('app');
-function showSignedIn(session) {
+async function showSignedIn(session) {
   loginPanel.classList.add('hidden');
   profileGate.classList.remove('hidden');
-  statusLine.textContent = 'اتصال برقرار است؛ ورود انجام شد.';
-  // نمایش ایمیل حساب فعال برای اطمینان؛ هنوز داده‌ها همگام‌سازی نمی‌شوند.
+  statusLine.textContent = 'ورود انجام شد؛ در حال بررسی دسترسی پروفایل‌های خانواده…';
   let info = document.getElementById('cloudAccountInfo');
   if (!info) {
     info = document.createElement('p'); info.id = 'cloudAccountInfo'; info.className = 'muted';
     loginPanel.parentNode.insertBefore(info, profileGate);
   }
   info.textContent = 'حساب آنلاین: ' + (session.user.email || 'واردشده');
+  const { data, error } = await supabase
+    .from('family_profiles')
+    .select('id,name,relation,group_id');
+  if (error) {
+    statusLine.textContent = 'ورود انجام شد، اما دریافت پروفایل‌ها ناموفق بود: ' + error.message;
+    return;
+  }
+  const profiles = Array.isArray(data) ? data : [];
+  statusLine.textContent = 'بررسی موفق؛ پروفایل‌های قابل‌دسترسی: ' +
+    (profiles.map(p => p.name || p.relation).filter(Boolean).join('، ') || profiles.length) +
+    ' (' + profiles.length + ' مورد).';
 }
 function showSignedOut(message='برای ادامه وارد حساب شو.') {
   loginPanel.classList.remove('hidden');
