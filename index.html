@@ -1,138 +1,87 @@
 <!doctype html>
 <html lang="fa" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#4d9874">
-<title>دارویار | سلامتی همراه</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سلامتی همراه</title>
 <style>
-:root{--green:#4d9874;--deep:#24563f;--mint:#e7f2e8;--cream:#fffaf0;--peach:#f5c5a5;--ink:#263a31;--line:#e4e9e2;--danger:#a33c36}
-*{box-sizing:border-box}body{margin:0;background:var(--cream);font-family:Tahoma,Arial,sans-serif;color:var(--ink);line-height:1.65}button,input,select,textarea{font:inherit}header{padding:20px 18px 16px;background:linear-gradient(130deg,#e8f4e7,#fff5e8);border-radius:0 0 26px 26px}h1{font-size:23px;margin:0;color:var(--deep)}.sub{color:#607568;margin-top:5px}main{max-width:720px;margin:auto;padding:14px}.hero{background:#edf5e8;border-radius:20px;padding:13px;display:flex;gap:12px;align-items:center}.hero img{width:88px;height:88px;object-fit:cover;border-radius:15px}.hero p{margin:3px 0}.card{background:#fff;border:1px solid #f0eadf;border-radius:18px;padding:15px;margin:12px 0;box-shadow:0 4px 14px #385a350b}h2{font-size:18px;margin:0 0 11px;color:var(--deep)}h3{font-size:16px;margin:0 0 7px}.muted,small{color:#718078;font-size:13px}.muted{line-height:1.8}.btn{border:0;border-radius:12px;padding:10px 13px;background:#e5f1e7;color:#24563f;font-weight:bold;cursor:pointer}.primary{background:var(--green);color:white}.danger{background:#fbe9e7;color:var(--danger)}.btn:disabled{opacity:.5}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #eee}.row:last-child{border:0}.row-actions{display:flex;gap:6px;flex-wrap:wrap}.field{width:100%;padding:12px;border:1px solid #d9e3d9;border-radius:11px;margin:5px 0;background:#fff;min-width:0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.nav{display:flex;gap:7px;overflow:auto;margin:14px 0;padding-bottom:3px}.nav button{white-space:nowrap;border:0;border-radius:13px;padding:11px 13px;background:#e5f1e7;color:#24563f;font-weight:bold}.nav button.active{background:var(--green);color:white}.hidden{display:none!important}.stock-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stock-item{border:1px solid #dceee2;border-radius:15px;padding:12px;min-width:0;overflow-wrap:anywhere}.pill{display:inline-block;background:#fff0df;color:#945b2b;border-radius:99px;padding:4px 9px;font-size:12px}.notice{padding:12px;border-radius:12px;background:#fff3dc;color:#79571c;margin:10px 0}.error{background:#fbe9e7;color:#8b2f2f}.footer{text-align:center;padding:20px;color:#7a887f;font-size:12px}.profile-button{width:100%;text-align:right;padding:14px;border:1px solid var(--line);border-radius:14px;background:white;color:var(--ink);cursor:pointer}.profile-button b{display:block;color:var(--deep)}.inline-label{font-size:13px;color:#607568}.schedule{display:flex;flex-wrap:wrap;gap:8px}.schedule label{background:#f4f8f2;padding:7px 10px;border-radius:10px}.schedule input{width:auto}.section-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-@media(max-width:420px){.stock-grid{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.hero img{width:104px;height:104px}}
+:root{--green:#4d9874;--mint:#e7f2e8;--cream:#fffaf0;--peach:#f5c5a5;--blue:#dceeff;--ink:#244b3b}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);font-family:Tahoma,Arial,sans-serif;color:#273b32}
+header{padding:22px 18px 14px;background:linear-gradient(130deg,#e8f4e7,#fff5e8);border-radius:0 0 28px 28px}
+h1{font-size:23px;margin:0;color:var(--ink)}.sub{margin-top:7px;color:#607568}
+main{max-width:680px;margin:auto;padding:16px}.hero{background:#edf5e8;border-radius:22px;padding:15px;display:flex;gap:14px;align-items:center}
+.hero img{width:120px;height:120px;object-fit:cover;border-radius:18px}.hero p{line-height:1.8;margin:0}
+nav{display:flex;gap:8px;overflow:auto;margin:16px 0}nav button,.btn{border:0;border-radius:15px;padding:13px 16px;background:#e5f1e7;color:#24563f;font-weight:bold;white-space:nowrap}
+nav button.active,.btn.primary{background:var(--green);color:white}
+.card{background:white;border:1px solid #f0eadf;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 4px 14px #385a3510}
+h2{font-size:18px;margin:0 0 12px;color:var(--ink)}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #eee}.row:last-child{border:0}
+small{color:#718078}.pill{background:#fff0df;color:#945b2b;border-radius:99px;padding:6px 10px;font-size:12px}
+input,select{width:100%;padding:13px;border:1px solid #d9e3d9;border-radius:12px;font:inherit;margin:6px 0;background:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stock-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stock-item{background:#fff;border:1px solid #dceee2;border-radius:18px;padding:14px;min-width:0}.stock-item h3{font-size:16px;margin:0 0 9px;color:var(--ink);overflow-wrap:anywhere}.stock-item p{margin:5px 0;font-size:13px;color:#718078;line-height:1.6}.stock-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.stock-head h2{margin:0}.hidden{display:none}.muted{color:#6e7c73;font-size:13px;line-height:1.7}
+footer{text-align:center;padding:20px;color:#7a887f;font-size:12px}
 </style></head>
 <body>
-<header><h1>دارویار 🌿</h1><div class="sub">با هم، سالم و شاد بمونیم</div></header>
-<main>
-<div id="notice" class="notice hidden" role="status"></div>
-<section class="hero"><img src="couple.png" alt="تصویر خانواده"><div><b>سلامتی شما برای ما مهمه 💚</b><p>قدم‌های کوچیک، حال خوب بیشتر</p><small>نسخهٔ بازسازی‌شدهٔ ۱.۰.۰ · آزمایشی</small></div></section>
-<section id="cloudLogin" class="card">
-<h2>ورود به حساب خانوادگی</h2>
-<p class="muted">برای ورود آنلاین، ایمیل و رمز همان حسابی را وارد کن که در Supabase ساخته‌ای. اطلاعات محلی این دستگاه دست‌نخورده می‌ماند.</p>
-<input class="field" id="cloudEmail" type="email" autocomplete="username" placeholder="ایمیل حساب">
-<input class="field" id="cloudPassword" type="password" autocomplete="current-password" placeholder="رمز عبور">
-<button class="btn primary" id="cloudLoginBtn">ورود و بررسی اتصال</button>
-<p id="cloudStatus" class="muted" role="status">در حال آماده‌سازی اتصال…</p>
+<header><h1>سلامتی همراه 🌿</h1><div class="sub">با هم، سالم و شاد بمونیم</div></header>
+<main><div id="storageWarning" class="card hidden" style="border:2px solid #c66;color:#8b2f2f" role="alert"></div>
+<section class="hero"><img src="couple.png" alt="تصویر فانتزی خانواده"><div><strong>سلامتی شما برای ما مهمه 💚</strong><p>قدم‌های کوچیک، حال خوب بیشتر</p><small>نسخه آزمایشی اولیه</small></div></section>
+<section id="profileGate" class="card"><h2>انتخاب پروفایل</h2><p class="muted">برای ادامه، پروفایل خودت رو انتخاب کن. این نسخه آزمایشی بدون رمز است.</p><div id="profileList" class="stock-grid"></div><div class="card"><h2>افزودن عضو خانواده</h2><input id="newProfileName" placeholder="نام عضو خانواده"><input id="newProfileRelation" placeholder="نسبت خانوادگی (مثلاً پدر، مادر، خواهر)"><button class="btn primary" onclick="addProfile()">افزودن پروفایل</button></div></section><div id="appContent" class="hidden"><div class="card row"><div><small>پروفایل فعال</small><br><b id="activeProfileLabel"></b></div><button class="btn" onclick="switchProfile()">تغییر پروفایل</button></div><nav><button class="active" data-tab="today">امروز</button><button data-tab="meds">داروهای من</button><button data-tab="pharmacy">داروخانه</button><button data-tab="record">پرونده</button><button data-tab="about">درباره برنامه</button></nav>
+<section id="today" class="tab">
+<div class="card"><h2>داروهای امروز</h2><div id="todayList"></div><p class="muted">این نسخه نمایشی است؛ یادآوری واقعی و همگام‌سازی آنلاین هنوز فعال نیست.</p></div>
 </section>
-<section id="profileGate" class="card hidden"><h2>انتخاب پروفایل</h2><p class="muted">انتخاب پروفایل فقط مشخص می‌کند داروهای کدام عضو را می‌بینی. داروخانه بین همهٔ اعضا مشترک است.</p><div id="profiles" class="stock-grid"></div><div class="card"><h3>افزودن عضو خانواده</h3><input class="field" id="newName" placeholder="نام عضو خانواده"><input class="field" id="newRelation" placeholder="نسبت خانوادگی"><button class="btn primary" id="addProfileBtn">افزودن پروفایل</button></div></section>
-<div id="app" class="hidden">
-<div class="card row"><div><small>پروفایل فعال</small><br><b id="activeLabel"></b></div><button class="btn" id="switchBtn">تغيير پروفایل</button></div>
-<nav class="nav" id="nav"><button class="active" data-tab="today">امروز</button><button data-tab="meds">داروهای من</button><button data-tab="pharmacy">داروخانه</button><button data-tab="record">پرونده</button><button data-tab="about">درباره</button></nav>
-<section id="today" class="tab"><div class="card"><h2>داروهای امروز</h2><div id="todayList"></div><p class="muted">این نسخه آزمایشی است و یادآوری خودکار/اعلان واقعی ندارد. زمان و مقدار مصرف را مطابق دستور پزشک ثبت کن.</p></div></section>
-<section id="meds" class="tab hidden"><div class="card"><h2 id="medFormTitle">ثبت دارو برای این عضو</h2><label class="inline-label" for="stockChoice">انتخاب از داروخانهٔ مشترک (اختیاری)</label><select class="field" id="stockChoice"><option value="">انتخاب دارو…</option></select><input class="field" id="medName" placeholder="نام دارو و برند"><div class="grid"><input class="field" id="medDose" placeholder="دوز (مثلاً ۵ میلی‌گرم)"><input class="field" id="medStart" type="date" aria-label="تاریخ شروع (اختیاری)"></div><label class="inline-label">ساعت‌های مصرف (یک یا چند مورد)</label><div class="grid"><label>نوبت ۱ <input class="field" id="time1" type="time" value="08:00"></label><label>فاصلهٔ مصرف <select class="field" id="intervalHours"><option value="">فقط نوبت ۱</option><option value="6">هر ۶ ساعت</option><option value="8">هر ۸ ساعت</option><option value="12">هر ۱۲ ساعت</option><option value="24">هر ۲۴ ساعت</option></select></label></div><input class="field" id="medInfo" placeholder="دستور مصرف / توضیحات (اختیاری)"><div class="row-actions"><button class="btn primary" id="saveMedBtn">افزودن دارو</button><button class="btn hidden" id="cancelMedBtn">انصراف از ویرایش</button></div></div><div class="card"><h2>داروهای ثبت‌شده</h2><div id="medList"></div></div></section>
-<section id="pharmacy" class="tab hidden"><div class="card" id="stockManage"><div class="section-head"><h2>داروخانهٔ خانوادگی</h2><span class="pill">مشترک · مدیریت ادمین</span></div><p class="muted">فهرست واحد برای همهٔ پروفایل‌ها؛ تغییرات بلافاصله در همین دستگاه ذخیره می‌شود.</p><input class="field" id="stockName" placeholder="نام دارو"><div class="grid"><input class="field" id="stockQty" type="number" min="0" placeholder="تعداد (اختیاری)"><input class="field" id="stockExpiry" type="month" aria-label="تاریخ انقضا (اختیاری)"></div><input class="field" id="stockOwner" placeholder="متعلق به چه کسی؟ (اختیاری)"><div class="row-actions"><button class="btn primary" id="saveStockBtn">ثبت در داروخانه</button><button class="btn hidden" id="cancelStockBtn">انصراف از ویرایش</button></div></div><div class="card"><h2>داروهای موجود</h2><div id="stockList" class="stock-grid"></div></div></section>
-<section id="record" class="tab hidden"><div class="card"><h2>پروندهٔ دارویی</h2><div id="recordSummary"></div></div></section>
-<section id="about" class="tab hidden"><div class="card"><h2>دربارهٔ دارویار</h2><p><b>دارویار · سلامتی همراه</b></p><p class="muted">نسخهٔ بازسازی‌شده: ۱.۰.۰</p><p class="muted">ذخیره‌سازی محلی روی همین مرورگر/دستگاه است؛ همگام‌سازی آنلاین و ورود امن هنوز پیاده‌سازی نشده.</p><h3>تغییرات این نسخه</h3><ul class="muted"><li>ساختار دادهٔ یکپارچه برای پروفایل‌ها، داروهای شخصی، داروخانه و وضعیت مصرف.</li><li>بارگذاری اولیه و تغییر پروفایل از یک مسیر داده استفاده می‌کنند.</li><li>ویرایش/حذف داروهای شخصی و داروخانه.</li><li>حفظ دادهٔ قبلی در صورت شکست ذخیره‌سازی و نمایش خطا.</li></ul></div></section>
-</div><footer class="footer">دارویار · نسخهٔ آزمایشی · اطلاعات روی همین دستگاه ذخیره می‌شود</footer>
+<section id="meds" class="tab hidden">
+<div class="card"><h2>ثبت دارو</h2><select id="medStockChoice" onchange="useStockMed()"><option value="">انتخاب از داروخانه (اختیاری)</option></select><input id="medName" placeholder="نام دقیق دارو و برند"><div class="grid"><input id="dose" placeholder="دوز (مثلاً ۵ میلی‌گرم)"><input id="time" type="time" value="08:00" aria-label="ساعت مصرف"></div><input id="instructions" placeholder="دستور مصرف / توضیحات"><button class="btn primary" onclick="addMed()">افزودن دارو</button></div><div class="card"><h2>داروهای ثبت‌شده</h2><div id="medList"></div></div>
+</section>
+<section id="pharmacy" class="tab hidden">
+<div class="card"><div class="stock-head"><h2>داروخانه خانوادگی</h2><span class="pill">موجودی مشترک · ادمین: من</span></div><input id="stockName" placeholder="نام دارو"><div class="grid"><input id="qty" type="number" min="0" placeholder="تعداد"><input id="expiry" type="month" aria-label="تاریخ انقضا"></div><input id="owner" placeholder="متعلق به چه کسی؟"><button class="btn primary" onclick="addStock()">ثبت در داروخانه</button></div><div class="card"><h2>داروهای موجود</h2><div id="stockList" class="stock-grid"></div></div>
+</section>
+<section id="about" class="tab hidden"><div class="card"><h2>دربارهٔ دارویار</h2><p><b>سلامتی همراه 🌿</b></p><p class="muted">نسخهٔ فعلی: ۰.۹.۰</p><p class="muted">تاریخ انتشار: ۳ دسامبر ۲۰۲۶</p></div><div class="card"><h2>تاریخچهٔ تغییرات</h2><div class="row"><div><b>نسخهٔ ۰.۹.۰</b><br><small>حفظ دسترسی ادمین هنگام جابه‌جایی بین پروفایل‌ها و بازگردانی وضعیت داده در صورت شکست ذخیره‌سازی داروخانه.</small></div></div><div class="row"><div><b>نسخهٔ ۰.۷.۰</b><br><small>بهبود پایداری ذخیره‌سازی و بارگذاری پروفایل‌ها؛ نمایش خطای ذخیره‌سازی به‌جای از دست رفتن بی‌صدا داده‌ها.</small></div></div><div class="row"><div><b>نسخهٔ ۰.۵.۰</b><br><small>ثبت چند نوبت مصرف برای هر دارو و ثبت وضعیت مصرف روزانه اضافه شد.</small></div></div><div class="row"><div><b>نسخهٔ ۰.۳.۰</b><br><small>صفحهٔ انتخاب پروفایل، پروفایل‌های اولیه و امکان افزودن اعضای خانواده اضافه شد.</small></div></div><div class="row"><div><b>نسخهٔ ۰.۲.۰</b><br><small>ظاهر داروخانه به شکل کارت‌های مرتب تغییر کرد و صفحهٔ «دربارهٔ برنامه» اضافه شد.</small></div></div><div class="row"><div><b>نسخهٔ ۰.۱.۰</b><br><small>نسخهٔ اولیه: امروز، داروهای من، داروخانه و پروندهٔ دارویی.</small></div></div></div></section>
+<section id="record" class="tab hidden"><div class="card"><h2>پرونده دارویی</h2><p class="muted">در نسخه کامل، هر عضو پرونده خصوصی با رمز مستقل و دسترسی خانوادگی مجاز خواهد داشت. این نمونه هنوز اطلاعات را فقط در همین مرورگر نگه می‌دارد.</p><div id="recordSummary"></div></div></section>
+</div><footer>سلامتی همراه · نمونه اولیه · اطلاعات فقط روی همین دستگاه ذخیره می‌شود</footer>
 </main>
 <script>
-(()=>{"use strict";
-const STORE="daruyar_rebuild_v1_state";
-const $=id=>document.getElementById(id);
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
-const initial=()=>({schema:1,adminId:"me",activeId:"me",profiles:[{id:"me",name:"من",relation:"خودم"},{id:"father",name:"پدر",relation:"پدر"},{id:"mother",name:"مادر",relation:"مادر"}],pharmacy:[],medications:{me:[],father:[],mother:[]},taken:{}});
-let state,editingMed=null,editingStock=null;
-function announce(msg,error=false){const n=$("notice");n.textContent=msg;n.classList.remove("hidden");n.classList.toggle("error",error);if(!error)setTimeout(()=>n.classList.add("hidden"),4000)}
-function clone(x){return JSON.parse(JSON.stringify(x))}
-function loadState(){try{const raw=localStorage.getItem(STORE);if(!raw)return initial();const parsed=JSON.parse(raw);if(!parsed||parsed.schema!==1||!Array.isArray(parsed.profiles)||!Array.isArray(parsed.pharmacy)||!parsed.medications)return initial();return parsed}catch(e){announce("خواندن داده‌های دارویار ممکن نشد. دادهٔ ذخیره‌شده را دست‌کاری نکردیم؛ ممکن است حافظهٔ مرورگر در دسترس نباشد.",true);return initial()}}
-function persist(candidate){try{const raw=JSON.stringify(candidate);localStorage.setItem(STORE,raw);if(localStorage.getItem(STORE)!==raw)throw new Error("تأیید ذخیره ناموفق");state=candidate;return true}catch(e){announce("ذخیره انجام نشد؛ تغییر اعمال‌شده لغو شد و اطلاعات قبلی حفظ شد. فضای ذخیره‌سازی یا دسترسی مرورگر را بررسی کن.",true);return false}}
-function commit(mutator){const next=clone(state);mutator(next);return persist(next)}
-function active(){return state.profiles.find(p=>p.id===state.activeId)||state.profiles[0]}
-function meds(){return state.medications[state.activeId]||[]}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function renderProfiles(){$("profiles").innerHTML=state.profiles.map(p=>`<div class="stock-item"><button class="profile-button" data-choose="${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(p.relation)}</small></button><button class="btn" data-edit-profile="${esc(p.id)}">ویرایش نام/نسبت</button></div>`).join("");}
-function openProfile(id){if(!state.profiles.some(p=>p.id===id))return;state.activeId=id;$("profileGate").classList.add("hidden");$("app").classList.remove("hidden");render();}
-function switchProfile(){$("app").classList.add("hidden");$("profileGate").classList.remove("hidden");renderProfiles()}
-function addProfile(){const name=$("newName").value.trim(),relation=$("newRelation").value.trim();if(!name||!relation)return announce("نام و نسبت خانوادگی را وارد کن.",true);const id=uid();if(!commit(s=>{s.profiles.push({id,name,relation});s.medications[id]=[]}))return;$("newName").value=$("newRelation").value="";renderProfiles()}
-function editProfile(id){const p=state.profiles.find(x=>x.id===id);if(!p)return;const name=prompt("نام عضو خانواده",p.name);if(name===null)return;const relation=prompt("نسبت خانوادگی",p.relation);if(relation===null)return;if(!name.trim()||!relation.trim())return announce("نام و نسبت نمی‌توانند خالی باشند.",true);commit(s=>{const x=s.profiles.find(z=>z.id===id);x.name=name.trim();x.relation=relation.trim()});renderProfiles();render()}
-function setTab(tab){document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==tab))}
-function timesOf(m){
- if(m.intervalHours&&m.startTime){const start=m.startTime.split(":").map(Number),base=start[0]*60+start[1],step=Number(m.intervalHours)*60,out=[];for(let n=base;n<1440;n+=step)out.push(`${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`);return out}
- return Array.isArray(m.times)?m.times:[]
+let storageProblem="";
+function readStore(k,fallback=[]){try{const raw=localStorage.getItem(k);return raw===null?fallback:JSON.parse(raw)}catch(e){storageProblem=`خواندن دادهٔ «${k}» از حافظهٔ مرورگر ناموفق بود؛ داده را خالی فرض نکردیم و ذخیرهٔ خودکار انجام نمی‌دهیم.`;console.error("Storage read failed",k,e);return null}}
+function writeStore(k,v){try{const raw=JSON.stringify(v);localStorage.setItem(k,raw);if(localStorage.getItem(k)!==raw)throw new Error("read-back mismatch");return true}catch(e){storageProblem=`ذخیرهٔ «${k}» انجام نشد. دادهٔ فعلی روی صفحه حفظ شده، اما ممکن است در مرورگر ثبت نشده باشد.`;console.error("Storage write failed",k,e);showStorageProblem();return false}}
+function showStorageProblem(){let el=document.getElementById("storageWarning");if(el){el.textContent=storageProblem;el.classList.remove("hidden")}}
+const loadRaw=k=>readStore(k,[]), saveRaw=(k,v)=>writeStore(k,v);
+let profiles=loadRaw("daruyar_profiles");
+if(profiles===null)profiles=[];
+if(!Array.isArray(profiles)||!profiles.length){profiles=[{id:"me",name:"من",relation:"خودم"},{id:"father",name:"پدر",relation:"پدر"},{id:"mother",name:"مادر",relation:"مادر"}];saveRaw("daruyar_profiles",profiles)}
+let activeProfile=(()=>{try{return localStorage.getItem("daruyar_active_profile")||profiles[0].id}catch(e){storageProblem="مرورگر اجازهٔ خواندن حافظه را نمی‌دهد.";return profiles[0].id}})();
+if(!profiles.some(p=>p.id===activeProfile))activeProfile=profiles[0].id;
+let adminSession=(()=>{try{return localStorage.getItem("daruyar_admin_session")==="1"}catch(e){return false}})();
+if(activeProfile==="me")adminSession=true;
+const keyFor=(k)=>`daruyar_${activeProfile}_${k}`;
+const load=k=>readStore(keyFor(k),[]), save=(k,v)=>writeStore(keyFor(k),v);
+let sharedRaw;try{sharedRaw=localStorage.getItem("daruyar_shared_stock")}catch(e){sharedRaw="__READ_ERROR__";storageProblem="مرورگر اجازهٔ خواندن داروخانهٔ مشترک را نمی‌دهد."}
+if(sharedRaw===null){let legacyStock=[];profiles.forEach(p=>{try{let x=localStorage.getItem(`daruyar_${p.id}_stock`);if(x)legacyStock=legacyStock.concat(JSON.parse(x))}catch(e){storageProblem="خواندن داده‌های قدیمی داروخانه ناموفق بود."}});saveRaw("daruyar_shared_stock",legacyStock)}
+let meds=load("meds"), stock=loadRaw("daruyar_shared_stock"), done=load("done");
+if(!Array.isArray(meds))meds=[];if(!Array.isArray(stock))stock=[];if(!Array.isArray(done))done=[];
+// Normalize only in memory at startup; never write over existing records automatically.
+meds=meds.map((m,i)=>({...m,id:m.id||("legacy"+i),times:m.times||m.time||"08:00"}));
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function renderProfiles(){document.getElementById("profileList").innerHTML=profiles.map(p=>`<div class="stock-item"><button class="btn primary" onclick="chooseProfile('${esc(p.id)}')"><h3>${esc(p.name)}</h3><p>${esc(p.relation)}</p></button><button class="btn" onclick="editProfile('${esc(p.id)}')">ویرایش</button></div>`).join("");}
+function editProfile(id){let p=profiles.find(x=>x.id===id);if(!p)return;let name=prompt("نام عضو خانواده",p.name);if(name===null)return;name=name.trim();if(!name)return alert("نام نمی‌تواند خالی باشد");let relation=prompt("نسبت خانوادگی",p.relation);if(relation===null)return;relation=relation.trim();if(!relation)return alert("نسبت خانوادگی نمی‌تواند خالی باشد");p.name=name;p.relation=relation;saveRaw("daruyar_profiles",profiles);renderProfiles();if(activeProfile===id)document.getElementById("activeProfileLabel").textContent=`${p.name} (${p.relation})`;}
+function chooseProfile(id){activeProfile=id;if(id==="me"){adminSession=true;try{localStorage.setItem("daruyar_admin_session","1")}catch(e){}}try{localStorage.setItem("daruyar_active_profile",id);localStorage.setItem("daruyar_profile_selected","1")}catch(e){alert("مرورگر اجازهٔ ذخیرهٔ انتخاب پروفایل را نداد.")};const nextMeds=load("meds"),nextStock=loadRaw("daruyar_shared_stock"),nextDone=load("done");if(Array.isArray(nextMeds))meds=nextMeds.map((m,i)=>({...m,id:m.id||("legacy"+i),times:m.times||m.time||"08:00"}));else storageProblem="فهرست داروهای این پروفایل خوانده نشد؛ برای جلوگیری از نمایش فهرست خالی، دادهٔ قبلی حفظ شد.";if(Array.isArray(nextStock))stock=nextStock;else storageProblem="داروخانهٔ مشترک خوانده نشد؛ دادهٔ قبلی حفظ شد.";if(Array.isArray(nextDone))done=nextDone;else done=[];document.getElementById("profileGate").classList.add("hidden");document.getElementById("appContent").classList.remove("hidden");let p=profiles.find(x=>x.id===id);document.getElementById("activeProfileLabel").textContent=p?`${p.name} (${p.relation})`:"";render();}
+function switchProfile(){document.getElementById("appContent").classList.add("hidden");document.getElementById("profileGate").classList.remove("hidden");renderProfiles();}
+function addProfile(){let name=document.getElementById("newProfileName").value.trim(),relation=document.getElementById("newProfileRelation").value.trim();if(!name||!relation)return alert("نام و نسبت خانوادگی را وارد کن");profiles.push({id:"p"+Date.now(),name,relation});saveRaw("daruyar_profiles",profiles);document.getElementById("newProfileName").value=document.getElementById("newProfileRelation").value="";renderProfiles();}
+function medTimes(m){return (m.times||m.time||"").split(/[،,\s]+/).map(x=>x.trim()).filter(Boolean)}
+function todayKey(){let d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`}
+function doseKey(m,t){return `${todayKey()}|${m.id}|${t}`}
+function render(){let choice=document.getElementById("medStockChoice");if(choice){let selected=choice.value;choice.innerHTML='<option value="">انتخاب از داروخانه (اختیاری)</option>'+stock.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join("");if(selected!==""&&stock[selected])choice.value=selected;}
+document.getElementById("todayList").innerHTML=meds.length?meds.flatMap((m,i)=>medTimes(m).map(t=>{let key=doseKey(m,t),isDone=done.includes(key);return `<div class="row"><div><b>${esc(m.name)}</b><br><small>${esc(m.dose)} · ساعت ${esc(t)}</small></div><button class="btn ${isDone?'':'primary'}" onclick="toggleDone('${esc(key)}')">${isDone?"مصرف شد ✓":"مصرف کردم"}</button></div>`})).join(""):"<p class='muted'>هنوز دارویی ثبت نشده؛ از بخش «داروهای من» اضافه کن.</p>";
+document.getElementById("medList").innerHTML=meds.map((m,i)=>`<div class="row"><div><b>${esc(m.name)}</b><br><small>${esc(m.dose)} · ${esc(m.info)}<br>نوبت‌ها: ${esc(medTimes(m).join("، "))}</small></div><button class="btn" onclick="delMed(${i})">حذف</button></div>`).join("")||"<small>دارویی ثبت نشده.</small>";
+const isAdmin=adminSession;
+document.getElementById("stockList").innerHTML=stock.map((s,i)=>`<article class="stock-item"><h3>${esc(s.name)}</h3><p>موجودی: ${esc(s.qty||"ثبت نشده")}</p><p>انقضا: ${esc(s.expiry||"ثبت نشده")}</p><p>متعلق به: ${esc(s.owner||"ثبت نشده")}</p>${isAdmin?`<button class="btn" onclick="editStock(${i})">ویرایش</button> <button class="btn" onclick="deleteStock(${i})">حذف</button>`:""}</article>`).join("")||"<p class='muted'>دارویی در داروخانه ثبت نشده.</p>";
+document.getElementById("recordSummary").innerHTML=`داروهای فعال: ${meds.length}<br>اقلام داروخانه: ${stock.length}<br>مصرف‌های ثبت‌شده امروز: ${done.length}`;
 }
-function render(){const p=active();$("activeLabel").textContent=`${p.name} (${p.relation})`;renderPharmacy();renderMeds();renderToday();$("recordSummary").innerHTML=`<p>عضو فعال: <b>${esc(p.name)}</b></p><p>داروهای ثبت‌شده: ${meds().length}</p><p>اقلام داروخانهٔ مشترک: ${state.pharmacy.length}</p><p>ثبت مصرف امروز: ${Object.keys(state.taken).filter(k=>k.startsWith(today()+"|"+state.activeId+"|")).length}</p>`}
-function isAdmin(){return state.activeId===state.adminId}
-function renderPharmacy(){$("stockManage").classList.toggle("hidden",!isAdmin());const selected=$("stockChoice").value;$("stockChoice").innerHTML='<option value="">انتخاب از داروخانه (اختیاری)</option>'+state.pharmacy.map(s=>`<option value="${esc(s.id)}">${esc(s.name)}</option>`).join("");if(state.pharmacy.some(s=>s.id===selected))$("stockChoice").value=selected;$("stockList").innerHTML=state.pharmacy.map(s=>`<article class="stock-item"><h3>${esc(s.name)}</h3><p class="muted">تعداد: ${esc(s.qty||"ثبت نشده")}</p><p class="muted">انقضا: ${esc(s.expiry||"ثبت نشده")}</p><p class="muted">متعلق به: ${esc(s.owner||"ثبت نشده")}</p>${isAdmin()?`<div class="row-actions"><button class="btn" data-edit-stock="${esc(s.id)}">ویرایش</button><button class="btn danger" data-delete-stock="${esc(s.id)}">حذف</button></div>`:""}</article>`).join("")||'<p class="muted">دارویی در داروخانه ثبت نشده.</p>'}
-function renderMeds(){$("medList").innerHTML=meds().map(m=>`<div class="row"><div><b>${esc(m.name)}</b><br><small>${esc(m.dose||"دوز ثبت نشده")} · ${esc(timesOf(m).join("، ")||"ساعت ثبت نشده")}<br>${esc(m.info||"")}</small></div><div class="row-actions"><button class="btn" data-edit-med="${esc(m.id)}">ویرایش</button><button class="btn danger" data-delete-med="${esc(m.id)}">حذف</button></div></div>`).join("")||'<p class="muted">دارویی ثبت نشده.</p>'}
-function renderToday(){const list=meds().flatMap(m=>timesOf(m).map(t=>({m,t,key:`${today()}|${state.activeId}|${m.id}|${t}`})));$("todayList").innerHTML=list.map(x=>{const done=!!state.taken[x.key];return `<div class="row"><div><b>${esc(x.m.name)}</b><br><small>${esc(x.m.dose||"")} · ساعت ${esc(x.t)}</small></div><button class="btn ${done?"":"primary"}" data-taken="${esc(x.key)}">${done?"مصرف شد ✓":"مصرف کردم"}</button></div>`}).join("")||'<p class="muted">برای این عضو هنوز دارویی ثبت نشده.</p>'}
-function resetMedForm(){$("medName").value=$("medDose").value=$("medStart").value=$("medInfo").value="";$("time1").value="08:00";$("intervalHours").value="";$("stockChoice").value="";editingMed=null;$("saveMedBtn").textContent="افزودن دارو";$("cancelMedBtn").classList.add("hidden")}
-function saveMed(){const name=$("medName").value.trim(),dose=$("medDose").value.trim(),startTime=$("time1").value,intervalHours=$("intervalHours").value,times=[startTime].filter(Boolean);if(!name)return announce("نام دارو را وارد کن.",true);if(!startTime)return announce("ساعت نوبت اول را انتخاب کن.",true);const obj={id:editingMed||uid(),name,dose,times,intervalHours,startTime,start:$("medStart").value,info:$("medInfo").value.trim(),sourceStockId:$("stockChoice").value||null};if(!commit(s=>{const arr=s.medications[s.activeId]||(s.medications[s.activeId]=[]);if(editingMed){const i=arr.findIndex(m=>m.id===editingMed);if(i<0)throw new Error("دارو پیدا نشد");arr[i]=obj}else arr.push(obj)}))return;resetMedForm();render();announce("دارو ذخیره شد.")}
-function editMed(id){const m=meds().find(x=>x.id===id);if(!m)return;editingMed=id;$("medName").value=m.name;$("medDose").value=m.dose||"";$("medStart").value=m.start||"";$("medInfo").value=m.info||"";$("time1").value=m.startTime||timesOf(m)[0]||"08:00";$("intervalHours").value=m.intervalHours||"";$("stockChoice").value=m.sourceStockId||"";$("saveMedBtn").textContent="ذخیرهٔ ویرایش";$("cancelMedBtn").classList.remove("hidden");setTab("meds");window.scrollTo({top:0,behavior:"smooth"})}
-function deleteMed(id){if(!confirm("این دارو از فهرست این عضو حذف شود؟"))return;commit(s=>{s.medications[s.activeId]=(s.medications[s.activeId]||[]).filter(m=>m.id!==id);Object.keys(s.taken).forEach(k=>{if(k.includes("|"+s.activeId+"|"+id+"|"))delete s.taken[k]})});render()}
-function fillFromStock(){const s=state.pharmacy.find(x=>x.id===$("stockChoice").value);if(s)$("medName").value=s.name}
-function resetStockForm(){$("stockName").value=$("stockQty").value=$("stockExpiry").value=$("stockOwner").value="";editingStock=null;$("saveStockBtn").textContent="ثبت در داروخانه";$("cancelStockBtn").classList.add("hidden")}
-function saveStock(){if(!isAdmin())return announce("مدیریت داروخانه فقط برای مدیر فعال است.",true);const name=$("stockName").value.trim();if(!name)return announce("نام دارو را وارد کن.",true);const obj={id:editingStock||uid(),name,qty:$("stockQty").value,expiry:$("stockExpiry").value,owner:$("stockOwner").value.trim()};if(!commit(s=>{if(editingStock){const i=s.pharmacy.findIndex(x=>x.id===editingStock);if(i<0)throw new Error("قلم پیدا نشد");s.pharmacy[i]=obj}else s.pharmacy.push(obj)}))return;resetStockForm();render();announce("داروخانهٔ مشترک ذخیره شد.")}
-function editStock(id){if(!isAdmin())return announce("اجازهٔ ویرایش داروخانه را نداری.",true);const x=state.pharmacy.find(s=>s.id===id);if(!x)return;editingStock=id;$("stockName").value=x.name;$("stockQty").value=x.qty||"";$("stockExpiry").value=x.expiry||"";$("stockOwner").value=x.owner||"";$("saveStockBtn").textContent="ذخیرهٔ ویرایش";$("cancelStockBtn").classList.remove("hidden");setTab("pharmacy")}
-function deleteStock(id){if(!isAdmin())return announce("اجازهٔ حذف داروخانه را نداری.",true);if(!confirm("این دارو از داروخانهٔ مشترک حذف شود؟"))return;commit(s=>s.pharmacy=s.pharmacy.filter(x=>x.id!==id));render()}
-function toggleTaken(key){commit(s=>{if(s.taken[key])delete s.taken[key];else s.taken[key]=true});renderToday()}
-document.addEventListener("click",e=>{const t=e.target.closest("[data-choose],[data-edit-profile],[data-edit-stock],[data-delete-stock],[data-edit-med],[data-delete-med],[data-taken]");if(!t)return;if(t.dataset.choose)openProfile(t.dataset.choose);else if(t.dataset.editProfile)editProfile(t.dataset.editProfile);else if(t.dataset.editStock)editStock(t.dataset.editStock);else if(t.dataset.deleteStock)deleteStock(t.dataset.deleteStock);else if(t.dataset.editMed)editMed(t.dataset.editMed);else if(t.dataset.deleteMed)deleteMed(t.dataset.deleteMed);else if(t.dataset.taken)toggleTaken(t.dataset.taken)});
-$("addProfileBtn").addEventListener("click",addProfile);$("switchBtn").addEventListener("click",switchProfile);$("saveMedBtn").addEventListener("click",saveMed);$("cancelMedBtn").addEventListener("click",resetMedForm);$("stockChoice").addEventListener("change",fillFromStock);$("saveStockBtn").addEventListener("click",saveStock);$("cancelStockBtn").addEventListener("click",resetStockForm);$("nav").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)});
-state=loadState();renderProfiles();
-// Always run the same profile activation path at startup; no profile-specific data is copied or rewritten.
-const remembered=state.profiles.some(p=>p.id===state.activeId)?state.activeId:state.profiles[0].id;
-openProfile(remembered);
-})();
-</script>
-<script type="module">
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-const SUPABASE_URL ='https://owqqhrnxxcmfhosziwxq.supabase.co';
-const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_vdCgWzR-9W0Bby6Nz-rb-Q_eK9jFver';
-const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-const loginPanel = document.getElementById('cloudLogin');
-const statusLine = document.getElementById('cloudStatus');
-const profileGate = document.getElementById('profileGate');
-const appPanel = document.getElementById('app');
-async function showSignedIn(session) {
-  loginPanel.classList.add('hidden');
-  profileGate.classList.remove('hidden');
-  statusLine.textContent = 'ورود انجام شد؛ در حال بررسی دسترسی پروفایل‌های خانواده…';
-  let info = document.getElementById('cloudAccountInfo');
-  if (!info) {
-    info = document.createElement('p'); info.id = 'cloudAccountInfo'; info.className = 'muted';
-    loginPanel.parentNode.insertBefore(info, profileGate);
-  }
-  info.textContent = 'حساب آنلاین: ' + (session.user.email || 'واردشده');
-  const { data, error } = await supabase
-    .from('family_profiles')
-    .select('id,name,relation,group_id');
-  if (error) {
-    statusLine.textContent = 'ورود انجام شد، اما دریافت پروفایل‌ها ناموفق بود: ' + error.message;
-    return;
-  }
-  const profiles = Array.isArray(data) ? data : [];
-  statusLine.textContent = 'بررسی موفق؛ پروفایل‌های قابل‌دسترسی: ' +
-    (profiles.map(p => p.name || p.relation).filter(Boolean).join('، ') || profiles.length) +
-    ' (' + profiles.length + ' مورد).';
-}
-function showSignedOut(message='برای ادامه وارد حساب شو.') {
-  loginPanel.classList.remove('hidden');
-  profileGate.classList.add('hidden');
-  appPanel.classList.add('hidden');
-  statusLine.textContent = message;
-}
-document.getElementById('cloudLoginBtn').addEventListener('click', async () => {
-  const email = document.getElementById('cloudEmail').value.trim();
-  const password = document.getElementById('cloudPassword').value;
-  if (!email || !password) { statusLine.textContent = 'ایمیل و رمز عبور را وارد کن.'; return; }
-  statusLine.textContent = 'در حال ورود…';
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-  if (error) { statusLine.textContent = 'ورود انجام نشد: ' + error.message; return; }
-  showSignedIn(data.session);
-});
-const { data: { session } } = await supabase.auth.getSession();
-if (session) showSignedIn(session); else showSignedOut();
-supabase.auth.onAuthStateChange((_event, session) => {
-  if (session) showSignedIn(session); else showSignedOut();
-});
-</script>
-</body></html>
+function useStockMed(){let sel=document.getElementById("medStockChoice"),s=stock[Number(sel.value)];if(s)document.getElementById("medName").value=s.name;}
+function addMed(){let name=document.getElementById("medName").value.trim();if(!name)return alert("نام دارو را وارد کن");let t=document.getElementById("time").value;if(!t)return alert("ساعت مصرف را انتخاب کن");let times=[t];meds.push({id:"m"+Date.now(),name,dose:document.getElementById("dose").value,times,info:document.getElementById("instructions").value});if(!save("meds",meds)){meds.pop();return}document.getElementById("medName").value=document.getElementById("dose").value=document.getElementById("instructions").value="";document.getElementById("time").value="08:00";document.getElementById("medStockChoice").value="";render()}
+function delMed(i){let id=meds[i].id;meds.splice(i,1);done=done.filter(x=>!String(x).includes("|"+id+"|"));save("meds",meds);save("done",done);render()}
+function toggleDone(key){done=done.includes(key)?done.filter(x=>x!==key):[...done,key];save("done",done);render()}
+function editStock(i){if(!adminSession)return alert("ابتدا با پروفایل ادمین وارد شو");let s=stock[i];if(!s)return;let name=prompt("نام دارو",s.name);if(name===null)return;name=name.trim();if(!name)return alert("نام دارو نمی‌تواند خالی باشد");let qty=prompt("تعداد",s.qty||"");if(qty===null)return;let expiry=prompt("تاریخ انقضا (YYYY-MM)",s.expiry||"");if(expiry===null)return;let owner=prompt("متعلق به چه کسی؟",s.owner||"");if(owner===null)return;stock[i]={...s,name,qty,expiry,owner};if(!saveRaw("daruyar_shared_stock",stock)){stock[i]=s;return}render()}
+function deleteStock(i){if(!adminSession)return alert("ابتدا با پروفایل ادمین وارد شو");if(!confirm("این دارو از داروخانهٔ مشترک حذف شود؟"))return;const removed=stock.splice(i,1)[0];if(!saveRaw("daruyar_shared_stock",stock)){stock.splice(i,0,removed);return}render()}
+function addStock(){let name=document.getElementById("stockName").value.trim();if(!name)return alert("نام دارو را وارد کن");stock.push({name,qty:document.getElementById("qty").value,expiry:document.getElementById("expiry").value,owner:document.getElementById("owner").value});if(!saveRaw("daruyar_shared_stock",stock)){stock.pop();return}document.getElementById("stockName").value=document.getElementById("qty").value=document.getElementById("expiry").value=document.getElementById("owner").value="";render()}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab))});
+renderProfiles();
+if(localStorage.getItem("daruyar_profile_selected")){chooseProfile(activeProfile)}if(storageProblem)showStorageProblem();
+</script></body></html>
