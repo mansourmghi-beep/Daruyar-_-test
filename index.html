@@ -94,7 +94,7 @@ function renderPersonalPharmacy(){
  $("personalProfileLabel").classList.toggle("hidden",!admin);
  $("personalProfileChoice").classList.toggle("hidden",!admin);
  $("personalProfileChoice").innerHTML=visibleProfiles().map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
- if(admin && personalPharmacyProfileId && visibleProfiles().some(p=>p.id===personalPharmacyProfileId))$("personalProfileChoice").value=personalPharmacyProfileId;
+ if(admin){const preferred=personalPharmacyProfileId||state.activeId;if(visibleProfiles().some(p=>p.id===preferred))$("personalProfileChoice").value=preferred;}
  const target=personalTargetProfile();
  $("personalPharmacyHelp").textContent=admin?`مدیریت موجودی شخصی: ${target.name}؛ ادمین به موجودی هر سه پروفایل دسترسی دارد.`:`این موجودی فقط متعلق به ${target.name} است.`;
  $("personalStockList").innerHTML=personalPharmacyItems.map(s=>`<article class="stock-item"><h3>${esc(s.name)}</h3><p class="muted">تعداد: ${esc(s.qty||"ثبت نشده")}</p><p class="muted">انقضا: ${esc(s.expiry||"ثبت نشده")}</p><div class="row-actions"><button class="btn" data-edit-personal-stock="${esc(s.id)}">ویرایش</button><button class="btn danger" data-delete-personal-stock="${esc(s.id)}">حذف</button></div></article>`).join("")||'<p class="muted">هنوز دارویی در موجودی شخصی ثبت نشده.</p>';
@@ -144,7 +144,7 @@ async function deleteStock(id){if(!isAdmin())return announce("اجازهٔ حذ�
 function toggleTaken(key){commit(s=>{if(s.taken[key])delete s.taken[key];else s.taken[key]=true});renderToday()}
 document.addEventListener("click",e=>{const t=e.target.closest("[data-choose],[data-edit-profile],[data-edit-stock],[data-delete-stock],[data-edit-personal-stock],[data-delete-personal-stock],[data-edit-med],[data-delete-med],[data-taken]");if(!t)return;if(t.dataset.choose)openProfile(t.dataset.choose);else if(t.dataset.editProfile)editProfile(t.dataset.editProfile);else if(t.dataset.editStock)editStock(t.dataset.editStock);else if(t.dataset.deleteStock)deleteStock(t.dataset.deleteStock);else if(t.dataset.editPersonalStock)editPersonalStock(t.dataset.editPersonalStock);else if(t.dataset.deletePersonalStock)deletePersonalStock(t.dataset.deletePersonalStock);else if(t.dataset.editMed)editMed(t.dataset.editMed);else if(t.dataset.deleteMed)deleteMed(t.dataset.deleteMed);else if(t.dataset.taken)toggleTaken(t.dataset.taken)});
 $("addProfileBtn").addEventListener("click",addProfile);$("switchBtn").addEventListener("click",switchProfile);$("saveMedBtn").addEventListener("click",saveMed);$("cancelMedBtn").addEventListener("click",resetMedForm);$("stockChoice").addEventListener("change",fillFromStock);$("saveStockBtn").addEventListener("click",saveStock);$("savePersonalStockBtn").addEventListener("click",savePersonalStock);$("cancelPersonalStockBtn").addEventListener("click",()=>{editingPersonalStock=null;$("personalStockName").value=$("personalStockQty").value=$("personalStockExpiry").value="";$("savePersonalStockBtn").textContent="افزودن به داروخانهٔ شخصی";$("cancelPersonalStockBtn").classList.add("hidden")});$("personalProfileChoice").addEventListener("change",loadPersonalPharmacy);$("cancelStockBtn").addEventListener("click",resetStockForm);$("nav").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)});
-window.DaruyarSelectProfile=openProfile;document.addEventListener("daruyar-access-updated",renderProfiles);state=loadState();renderProfiles();
+window.DaruyarSelectProfile=openProfile;document.addEventListener("daruyar-access-updated",()=>{renderProfiles();render();});state=loadState();renderProfiles();
 // Always run the same profile activation path at startup; no profile-specific data is copied or rewritten.
 const remembered=state.profiles.some(p=>p.id===state.activeId)?state.activeId:state.profiles[0].id;
 openProfile(remembered);
@@ -237,6 +237,12 @@ async function showSignedIn(session) {
   const groupIds=[...new Set(profiles.map(p=>p.group_id).filter(Boolean))];
   let admin=false;
   for(const gid of groupIds){const {data:g}=await supabase.from('family_groups').select('created_by').eq('id',gid).maybeSingle();if(g?.created_by===session.user.id)admin=true;}
+  // Fallback: the creator lookup can be unavailable under some RLS/API configurations.
+  // Confirm admin through the signed-in user's own membership row as well.
+  if(!admin){
+    const {data:members}=await supabase.from('family_members').select('group_id,role').eq('user_id',session.user.id);
+    if((members||[]).some(m=>groupIds.includes(String(m.group_id)) && String(m.role).toLowerCase()==='admin'))admin=true;
+  }
   const ownIds=profiles.filter(p=>p.user_id===session.user.id).map(p=>String(p.id));
   window.DaruyarAccess={admin,profileIds:admin?profiles.map(p=>String(p.id)):ownIds};
   checkStatus.textContent = 'بررسی موفق؛ پروفایل‌های مجاز: ' + (admin?profiles.length:ownIds.length) + (admin?' (ادمین)':'');
