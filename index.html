@@ -23,6 +23,7 @@
 <button class="btn primary" id="cloudLoginBtn">ورود و بررسی اتصال</button>
 <p id="cloudStatus" class="muted" role="status">در حال آماده‌سازی اتصال…</p>
 </section>
+<section id="accountPanel" class="card hidden"><div class="row"><div><b>حساب کاربری</b><p id="accountEmail" class="muted"></p></div><button class="btn" id="cloudLogoutBtn">خروج از حساب</button></div><p class="muted">خروج فقط از حساب آنلاین انجام می‌شود و اطلاعات محلی این دستگاه را پاک نمی‌کند.</p></section>
 <section id="profileGate" class="card hidden"><h2>انتخاب پروفایل</h2><p id="profileCheckStatus" class="muted" role="status">در انتظار بررسی دسترسی پروفایل‌ها…</p><p class="muted">انتخاب پروفایل فقط مشخص می‌کند داروهای کدام عضو را می‌بینی. داروخانه بین همهٔ اعضا مشترک است.</p><div id="profiles" class="stock-grid"></div><div class="card"><h3>افزودن عضو خانواده</h3><input class="field" id="newName" placeholder="نام عضو خانواده"><input class="field" id="newRelation" placeholder="نسبت خانوادگی"><button class="btn primary" id="addProfileBtn">افزودن پروفایل</button></div></section>
 <div id="app" class="hidden">
 <div class="card row"><div><small>پروفایل فعال</small><br><b id="activeLabel"></b></div><button class="btn" id="switchBtn">تغيير پروفایل</button></div>
@@ -94,6 +95,8 @@ const loginPanel = document.getElementById('cloudLogin');
 const statusLine = document.getElementById('cloudStatus');
 const profileGate = document.getElementById('profileGate');
 const appPanel = document.getElementById('app');
+const accountPanel = document.getElementById('accountPanel');
+const accountEmail = document.getElementById('accountEmail');
 let cloudProfiles=[];
 const uuidRe=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const PROFILE_IDS={
@@ -122,6 +125,8 @@ window.DaruyarCloud={
 };
 async function showSignedIn(session) {
   loginPanel.classList.add('hidden');
+  accountPanel.classList.remove('hidden');
+  accountEmail.textContent = session.user.email || 'حساب واردشده';
   profileGate.classList.remove('hidden');
   statusLine.textContent = 'ورود انجام شد.';
   const checkStatus = document.getElementById('profileCheckStatus');
@@ -146,10 +151,18 @@ async function showSignedIn(session) {
 }
 function showSignedOut(message='برای ادامه وارد حساب شو.') {
   loginPanel.classList.remove('hidden');
+  accountPanel.classList.add('hidden');
   profileGate.classList.add('hidden');
   appPanel.classList.add('hidden');
   statusLine.textContent = message;
 }
+document.getElementById('cloudLogoutBtn').addEventListener('click', async () => {
+  if (!confirm('از حساب آنلاین خارج شوی؟ اطلاعات محلی این دستگاه پاک نمی‌شود.')) return;
+  statusLine.textContent = 'در حال خروج…';
+  const { error } = await supabase.auth.signOut();
+  if (error) { statusLine.textContent = 'خروج انجام نشد: ' + error.message; return; }
+  showSignedOut('از حساب خارج شدی. برای ورود با حساب دیگر، ایمیل و رمز آن را وارد کن.');
+});
 document.getElementById('cloudLoginBtn').addEventListener('click', async () => {
   const email = document.getElementById('cloudEmail').value.trim();
   const password = document.getElementById('cloudPassword').value;
