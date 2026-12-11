@@ -72,35 +72,39 @@ function meds(){return state.medications[state.activeId]||[]}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function visibleProfiles(){const access=window.DaruyarAccess;if(!access||access.admin)return state.profiles;return state.profiles.filter(p=>access.profileIds?.includes(p.cloudProfileId||({me:"b1df45e2-402b-4b19-b534-b5626955f8dc",father:"af1b164e-974a-4dcb-a3a4-933ce8c60c43",mother:"399a1f81-f9fa-413e-a7ca-a0f742589473"}[p.id])))}
 function renderProfiles(){const admin=window.DaruyarAccess?.admin!==false;$("profiles").innerHTML=visibleProfiles().map(p=>`<div class="stock-item"><button class="profile-button" data-choose="${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(p.relation)}</small></button>${admin?`<button class="btn" data-edit-profile="${esc(p.id)}">ویرایش نام/نسبت</button>`:""}</div>`).join("");const addBox=$("addProfileBtn")?.parentElement?.parentElement;if(addBox)addBox.classList.toggle("hidden",!admin)}
+let takenSyncInFlight=false;
+async function syncTakenForActiveProfile(){
+ if(takenSyncInFlight||!window.DaruyarCloud?.loadTaken||!window.DaruyarAccess)return;
+ const profileId=state.activeId,profile=active(),doseDate=today();
+ takenSyncInFlight=true;
+ try{
+  const result=await window.DaruyarCloud.loadTaken(profile,doseDate);
+  if(profileId!==state.activeId)return;
+  if(!result?.ok){announce("دریافت وضعیت مصرف آنلاین ناموفق بود: "+(result?.error||"خطای نامشخص"),true);return;}
+  const cloudIds=new Set(meds().map(m=>String(m.cloudId||m.id)));
+  const next=clone(state);
+  Object.keys(next.taken).forEach(k=>{if(k.startsWith(doseDate+"|"+profileId+"|"))delete next.taken[k]});
+  for(const row of result.items||[]){
+   const time=String(row.scheduled_time||"").slice(0,5);
+   if(row.taken&&cloudIds.has(String(row.medication_id))&&/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(time)){
+    next.taken[doseDate+"|"+profileId+"|"+row.medication_id+"|"+time]=true;
+   }
+  }
+  if(persist(next))render();
+ }catch(e){announce("همگام‌سازی وضعیت مصرف انجام نشد: "+(e.message||e),true)}
+ finally{takenSyncInFlight=false;}
+}
 async function openProfile(id){if(!state.profiles.some(p=>p.id===id)||!visibleProfiles().some(p=>p.id===id))return;state.activeId=id;window.dispatchEvent(new CustomEvent("daruyar-profile-opened"));$("profileGate").classList.add("hidden");$("app").classList.remove("hidden");render();await loadPersonalPharmacy();if(window.DaruyarCloud?.loadPharmacy){try{const stockResult=await window.DaruyarCloud.loadPharmacy();if(stockResult?.ok){if(!commit(s=>{s.pharmacy=stockResult.items||[]}))return;render();}else announce("دریافت داروخانهٔ آنلاین ناموفق بود؛ فهرست محلی حفظ شد: "+(stockResult?.error||"خطای نامشخص"),true)}catch(e){announce("دریافت داروخانهٔ آنلاین ناموفق بود؛ فهرست محلی حفظ شد.",true)}}if(window.DaruyarCloud?.loadMeds){try{const result=await window.DaruyarCloud.loadMeds(active());if(result?.ok){const cloudMeds=result.meds||[];const localOnly=(state.medications[id]||[]).filter(m=>!m.cloudId&&!cloudMeds.some(c=>String(c.id)===String(m.id)));const merged=[...cloudMeds,...localOnly];try{const backupKey=STORE+"_precloud_merge_backup";if(!localStorage.getItem(backupKey))localStorage.setItem(backupKey,JSON.stringify(state));}catch(e){}if(!commit(s=>{s.medications[id]=merged}))return;render();let migrated=0,failed=0;for(const local of localOnly){let pending=local.cloudPendingId;if(!pending){pending=crypto.randomUUID();if(!commit(s=>{const item=(s.medications[id]||[]).find(x=>x.id===local.id);if(item)item.cloudPendingId=pending})){failed++;continue;}}const saved=await window.DaruyarCloud.saveMed(active(),{...local,id:pending,cloudPendingId:pending});if(saved?.ok){if(!commit(s=>{const item=(s.medications[id]||[]).find(x=>x.id===local.id);if(item){item.cloudId=saved.id;delete item.cloudPendingId;}}))continue;migrated++;}else{failed++;}}if(migrated)announce(`داروهای محلی قدیمی هم آنلاین شدند: ${migrated} مورد.`);else if(failed)announce(`انتقال ${failed} داروی محلی ناموفق بود؛ اطلاعات گوشی حفظ شد.`,true);else if(localOnly.length)announce('داروهای محلی قبلی حفظ شدند؛ انتقال آنلاین انجام نشد.',true);render();}else announce('دریافت آنلاین داروها ناموفق بود؛ اطلاعات محلی حفظ شد: '+(result?.error||'خطای نامشخص'),true)}catch(e){announce('دریافت داروهای آنلاین انجام نشد؛ اطلاعات محلی حفظ شد: '+(e.message||e),true)}}}
 
-if(window.DaruyarCloud?.loadTaken){
- try{
-  const result=await window.DaruyarCloud.loadTaken(active(),today());
-  if(result?.ok){
-   const profileId=state.activeId;
-   const cloudIds=new Set(meds().map(m=>String(m.cloudId||m.id)));
-   const next=clone(state);
-   Object.keys(next.taken).forEach(k=>{if(k.startsWith(today()+"|"+profileId+"|"))delete next.taken[k]});
-   for(const row of result.items||[]){
-    if(row.taken&&cloudIds.has(String(row.medication_id))){
-     const key=today()+"|"+profileId+"|"+row.medication_id+"|"+String(row.scheduled_time||"").slice(0,5);
-     next.taken[key]=true;
-    }
-   }
-   if(!persist(next))return;
-   renderToday();
-  }else announce("دریافت وضعیت مصرف آنلاین ناموفق بود: "+(result?.error||"خطای نامشخص"),true);
- }catch(e){announce("همگام‌سازی وضعیت مصرف انجام نشد: "+(e.message||e),true)}
-}
+await syncTakenForActiveProfile();
 
 function switchProfile(){$("app").classList.add("hidden");$("profileGate").classList.remove("hidden");renderProfiles()}
 function addProfile(){if(window.DaruyarAccess?.admin===false)return announce("افزودن عضو فقط برای ادمین مجاز است.",true);const name=$("newName").value.trim(),relation=$("newRelation").value.trim();if(!name||!relation)return announce("نام و نسبت خانوادگی را وارد کن.",true);const id=uid();if(!commit(s=>{s.profiles.push({id,name,relation});s.medications[id]=[]}))return;$("newName").value=$("newRelation").value="";renderProfiles()}
 function editProfile(id){if(window.DaruyarAccess?.admin===false)return announce("ویرایش پروفایل فقط برای ادمین مجاز است.",true);const p=state.profiles.find(x=>x.id===id);if(!p)return;const name=prompt("نام عضو خانواده",p.name);if(name===null)return;const relation=prompt("نسبت خانوادگی",p.relation);if(relation===null)return;if(!name.trim()||!relation.trim())return announce("نام و نسبت نمی‌توانند خالی باشند.",true);commit(s=>{const x=s.profiles.find(z=>z.id===id);x.name=name.trim();x.relation=relation.trim()});renderProfiles();render()}
 function setTab(tab){document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==tab))}
 function timesOf(m){
- if(m.intervalHours&&m.startTime){const start=m.startTime.split(":").map(Number),base=start[0]*60+start[1],step=Number(m.intervalHours)*60,out=[];for(let n=base;n<1440;n+=step)out.push(`${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`);return out}
- return Array.isArray(m.times)?m.times:[]
+ if(m.intervalHours&&m.startTime){const start=String(m.startTime).slice(0,5).split(":").map(Number),base=start[0]*60+start[1],step=Number(m.intervalHours)*60,out=[];for(let n=base;n<1440;n+=step)out.push(`${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`);return out}
+ return [...new Set((Array.isArray(m.times)?m.times:[]).map(v=>String(v||"").slice(0,5)).filter(v=>/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(v)))]
 }
 function render(){const p=active();$("switchBtn").classList.toggle("hidden",window.DaruyarAccess?.admin===false);$("activeLabel").textContent=`${p.name} (${p.relation})`;renderPharmacy();renderPersonalPharmacy();renderMeds();renderToday();$("recordSummary").innerHTML=`<p>عضو فعال: <b>${esc(p.name)}</b></p><p>داروهای ثبت‌شده: ${meds().length}</p><p>اقلام داروخانهٔ مشترک: ${state.pharmacy.length}</p><p>ثبت مصرف امروز: ${Object.keys(state.taken).filter(k=>k.startsWith(today()+"|"+state.activeId+"|")).length}</p>`}
 function isAdmin(){return window.DaruyarAccess?.admin===false?false:state.activeId===state.adminId}
@@ -190,6 +194,9 @@ async function toggleTaken(key){
 }
 document.addEventListener("click",e=>{const t=e.target.closest("[data-choose],[data-edit-profile],[data-edit-stock],[data-delete-stock],[data-edit-personal-stock],[data-delete-personal-stock],[data-edit-med],[data-delete-med],[data-taken]");if(!t)return;if(t.dataset.choose)openProfile(t.dataset.choose);else if(t.dataset.editProfile)editProfile(t.dataset.editProfile);else if(t.dataset.editStock)editStock(t.dataset.editStock);else if(t.dataset.deleteStock)deleteStock(t.dataset.deleteStock);else if(t.dataset.editPersonalStock)editPersonalStock(t.dataset.editPersonalStock);else if(t.dataset.deletePersonalStock)deletePersonalStock(t.dataset.deletePersonalStock);else if(t.dataset.editMed)editMed(t.dataset.editMed);else if(t.dataset.deleteMed)deleteMed(t.dataset.deleteMed);else if(t.dataset.taken)toggleTaken(t.dataset.taken)});
 $("addProfileBtn").addEventListener("click",addProfile);$("switchBtn").addEventListener("click",switchProfile);$("saveMedBtn").addEventListener("click",saveMed);$("cancelMedBtn").addEventListener("click",resetMedForm);$("stockChoice").addEventListener("change",fillFromStock);$("saveStockBtn").addEventListener("click",saveStock);$("savePersonalStockBtn").addEventListener("click",savePersonalStock);$("cancelPersonalStockBtn").addEventListener("click",()=>{editingPersonalStock=null;$("personalStockName").value=$("personalStockQty").value=$("personalStockExpiry").value="";$("savePersonalStockBtn").textContent="افزودن به داروخانهٔ شخصی";$("cancelPersonalStockBtn").classList.add("hidden")});$("personalProfileChoice").addEventListener("change",loadPersonalPharmacy);$("cancelStockBtn").addEventListener("click",resetStockForm);$("nav").addEventListener("click",e=>{const b=e.target.closest("[data-tab]");if(b)setTab(b.dataset.tab)});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syncTakenForActiveProfile()});
+window.addEventListener("focus",syncTakenForActiveProfile);
+setInterval(()=>{if(document.visibilityState==="visible")syncTakenForActiveProfile()},45000);
 window.DaruyarGetActiveProfile=()=>active();window.DaruyarSelectProfile=openProfile;document.addEventListener("daruyar-access-updated",()=>{renderProfiles();render();});state=loadState();renderProfiles();
 // Always run the same profile activation path at startup; no profile-specific data is copied or rewritten.
 const remembered=state.profiles.some(p=>p.id===state.activeId)?state.activeId:state.profiles[0].id;
