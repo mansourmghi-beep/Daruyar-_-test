@@ -73,6 +73,27 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function visibleProfiles(){const access=window.DaruyarAccess;if(!access||access.admin)return state.profiles;return state.profiles.filter(p=>access.profileIds?.includes(p.cloudProfileId||({me:"b1df45e2-402b-4b19-b534-b5626955f8dc",father:"af1b164e-974a-4dcb-a3a4-933ce8c60c43",mother:"399a1f81-f9fa-413e-a7ca-a0f742589473"}[p.id])))}
 function renderProfiles(){const admin=window.DaruyarAccess?.admin!==false;$("profiles").innerHTML=visibleProfiles().map(p=>`<div class="stock-item"><button class="profile-button" data-choose="${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(p.relation)}</small></button>${admin?`<button class="btn" data-edit-profile="${esc(p.id)}">ویرایش نام/نسبت</button>`:""}</div>`).join("");const addBox=$("addProfileBtn")?.parentElement?.parentElement;if(addBox)addBox.classList.toggle("hidden",!admin)}
 async function openProfile(id){if(!state.profiles.some(p=>p.id===id)||!visibleProfiles().some(p=>p.id===id))return;state.activeId=id;window.dispatchEvent(new CustomEvent("daruyar-profile-opened"));$("profileGate").classList.add("hidden");$("app").classList.remove("hidden");render();await loadPersonalPharmacy();if(window.DaruyarCloud?.loadPharmacy){try{const stockResult=await window.DaruyarCloud.loadPharmacy();if(stockResult?.ok){if(!commit(s=>{s.pharmacy=stockResult.items||[]}))return;render();}else announce("دریافت داروخانهٔ آنلاین ناموفق بود؛ فهرست محلی حفظ شد: "+(stockResult?.error||"خطای نامشخص"),true)}catch(e){announce("دریافت داروخانهٔ آنلاین ناموفق بود؛ فهرست محلی حفظ شد.",true)}}if(window.DaruyarCloud?.loadMeds){try{const result=await window.DaruyarCloud.loadMeds(active());if(result?.ok){const cloudMeds=result.meds||[];const localOnly=(state.medications[id]||[]).filter(m=>!m.cloudId&&!cloudMeds.some(c=>String(c.id)===String(m.id)));const merged=[...cloudMeds,...localOnly];try{const backupKey=STORE+"_precloud_merge_backup";if(!localStorage.getItem(backupKey))localStorage.setItem(backupKey,JSON.stringify(state));}catch(e){}if(!commit(s=>{s.medications[id]=merged}))return;render();let migrated=0,failed=0;for(const local of localOnly){let pending=local.cloudPendingId;if(!pending){pending=crypto.randomUUID();if(!commit(s=>{const item=(s.medications[id]||[]).find(x=>x.id===local.id);if(item)item.cloudPendingId=pending})){failed++;continue;}}const saved=await window.DaruyarCloud.saveMed(active(),{...local,id:pending,cloudPendingId:pending});if(saved?.ok){if(!commit(s=>{const item=(s.medications[id]||[]).find(x=>x.id===local.id);if(item){item.cloudId=saved.id;delete item.cloudPendingId;}}))continue;migrated++;}else{failed++;}}if(migrated)announce(`داروهای محلی قدیمی هم آنلاین شدند: ${migrated} مورد.`);else if(failed)announce(`انتقال ${failed} داروی محلی ناموفق بود؛ اطلاعات گوشی حفظ شد.`,true);else if(localOnly.length)announce('داروهای محلی قبلی حفظ شدند؛ انتقال آنلاین انجام نشد.',true);render();}else announce('دریافت آنلاین داروها ناموفق بود؛ اطلاعات محلی حفظ شد: '+(result?.error||'خطای نامشخص'),true)}catch(e){announce('دریافت داروهای آنلاین انجام نشد؛ اطلاعات محلی حفظ شد: '+(e.message||e),true)}}}
+
+if(window.DaruyarCloud?.loadTaken){
+ try{
+  const result=await window.DaruyarCloud.loadTaken(active(),today());
+  if(result?.ok){
+   const profileId=state.activeId;
+   const cloudIds=new Set(meds().map(m=>String(m.cloudId||m.id)));
+   const next=clone(state);
+   Object.keys(next.taken).forEach(k=>{if(k.startsWith(today()+"|"+profileId+"|"))delete next.taken[k]});
+   for(const row of result.items||[]){
+    if(row.taken&&cloudIds.has(String(row.medication_id))){
+     const key=today()+"|"+profileId+"|"+row.medication_id+"|"+String(row.scheduled_time||"").slice(0,5);
+     next.taken[key]=true;
+    }
+   }
+   if(!persist(next))return;
+   renderToday();
+  }else announce("دریافت وضعیت مصرف آنلاین ناموفق بود: "+(result?.error||"خطای نامشخص"),true);
+ }catch(e){announce("همگام‌سازی وضعیت مصرف انجام نشد: "+(e.message||e),true)}
+}
+
 function switchProfile(){$("app").classList.add("hidden");$("profileGate").classList.remove("hidden");renderProfiles()}
 function addProfile(){if(window.DaruyarAccess?.admin===false)return announce("افزودن عضو فقط برای ادمین مجاز است.",true);const name=$("newName").value.trim(),relation=$("newRelation").value.trim();if(!name||!relation)return announce("نام و نسبت خانوادگی را وارد کن.",true);const id=uid();if(!commit(s=>{s.profiles.push({id,name,relation});s.medications[id]=[]}))return;$("newName").value=$("newRelation").value="";renderProfiles()}
 function editProfile(id){if(window.DaruyarAccess?.admin===false)return announce("ویرایش پروفایل فقط برای ادمین مجاز است.",true);const p=state.profiles.find(x=>x.id===id);if(!p)return;const name=prompt("نام عضو خانواده",p.name);if(name===null)return;const relation=prompt("نسبت خانوادگی",p.relation);if(relation===null)return;if(!name.trim()||!relation.trim())return announce("نام و نسبت نمی‌توانند خالی باشند.",true);commit(s=>{const x=s.profiles.find(z=>z.id===id);x.name=name.trim();x.relation=relation.trim()});renderProfiles();render()}
@@ -280,6 +301,13 @@ window.DaruyarCloud={
   return error?{ok:false,error:error.message}:{ok:true};
  }
 ,
+ async loadTaken(localProfile,doseDate){
+  if(!cloudProfile(localProfile)){const refreshed=await refreshCloudProfiles();if(!refreshed.ok)return refreshed;}
+  const p=cloudProfile(localProfile);if(!p)return {ok:false,error:'پروفایل متناظر در Supabase پیدا نشد'};
+  const {data,error}=await supabase.from('medication_taken').select('medication_id,scheduled_time,taken').eq('profile_id',p.id).eq('dose_date',doseDate).eq('taken',true);
+  if(error)return {ok:false,error:error.message};
+  return {ok:true,items:data||[]};
+ },
  async setTaken(localProfile,medicationId,doseDate,scheduledTime,taken){
   if(!cloudProfile(localProfile)){const refreshed=await refreshCloudProfiles();if(!refreshed.ok)return refreshed;}
   const p=cloudProfile(localProfile);if(!p)return {ok:false,error:'پروفایل متناظر در Supabase پیدا نشد'};
