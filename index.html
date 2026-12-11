@@ -71,7 +71,7 @@ function active(){return state.profiles.find(p=>p.id===state.activeId)||state.pr
 function meds(){return state.medications[state.activeId]||[]}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function visibleProfiles(){const access=window.DaruyarAccess;if(!access||access.admin)return state.profiles;return state.profiles.filter(p=>access.profileIds?.includes(p.cloudProfileId||({me:"b1df45e2-402b-4b19-b534-b5626955f8dc",father:"af1b164e-974a-4dcb-a3a4-933ce8c60c43",mother:"399a1f81-f9fa-413e-a7ca-a0f742589473"}[p.id])))}
-function renderProfiles(){const admin=window.DaruyarAccess?.admin!==false;$("profiles").innerHTML=visibleProfiles().map(p=>`<div class="stock-item"><button class="profile-button" data-choose="${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(p.relation)}</small></button>${admin?`<button class="btn" data-edit-profile="${esc(p.id)}">ویرایش نام/نسبت</button>`:""}</div>`).join("");const addBox=$("addProfileBtn")?.parentElement?.parentElement;if(addBox)addBox.classList.toggle("hidden",!admin)}
+function renderProfiles(){const admin=window.DaruyarAccess?.admin!==false;$("profiles").innerHTML=visibleProfiles().map(p=>`<div class="stock-item"><button class="profile-button" data-choose="${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(p.relation)}</small></button>${admin?`<button class="btn" data-edit-profile="${esc(p.id)}">ویرایش نام/نسبت</button>`:""}</div>`).join("");const addBox=$("addProfileBtn")?.parentElement;if(addBox)addBox.classList.toggle("hidden",!admin)}
 let takenSyncInFlight=false;
 async function syncTakenForActiveProfile(){
  if(takenSyncInFlight||!window.DaruyarCloud?.loadTaken||!window.DaruyarAccess)return;
@@ -218,7 +218,7 @@ let cloudProfiles=[];
 
 const VAPID_PUBLIC_KEY='BDa6IA4y1NFXpJT0oGasQHZpT6Q-wLilRLnSpK8ixm8UCw6I4ETctw1LAqLD7LUspeA5ZuB1jTD3Dz-j7lsrDAM';
 function pushStatus(message){const el=document.getElementById('pushStatus');if(el)el.textContent=message;}
-function activeCloudProfileId(){const p=window.DaruyarGetActiveProfile?.();return p?.cloudProfileId||PROFILE_IDS[p?.id]||null;}
+function activeCloudProfileId(){const p=window.DaruyarGetActiveProfile?.();return p?.cloudProfileId||window.DaruyarProfileIds?.[p?.id]||null;}
 function base64UrlToBytes(value){const pad='='.repeat((4-value.length%4)%4);const base=(value+pad).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base);return Uint8Array.from(raw,c=>c.charCodeAt(0));}
 async function refreshPushStatus(){
  try{
@@ -266,6 +266,7 @@ const PROFILE_IDS={
  father:'af1b164e-974a-4dcb-a3a4-933ce8c60c43',
  mother:'399a1f81-f9fa-413e-a7ca-a0f742589473'
 };
+window.DaruyarProfileIds=PROFILE_IDS;
 function cloudProfile(localProfile){
  const exactId=localProfile?.cloudProfileId||PROFILE_IDS[localProfile?.id];
  if(!exactId)return null;
@@ -365,7 +366,7 @@ async function showSignedIn(session) {
   document.getElementById('profiles').innerHTML='';
   // Render only the profiles allowed for this signed-in account.
   document.dispatchEvent(new CustomEvent('daruyar-access-updated'));
-  if(!admin && ownIds.length){const match=profiles.find(p=>String(p.id)===ownIds[0]);const localId=Object.keys(PROFILE_IDS).find(k=>PROFILE_IDS[k]===match?.id);if(localId)window.DaruyarSelectProfile?.(localId);}
+  if(!admin && ownIds.length){const match=profiles.find(p=>String(p.id)===ownIds[0]);const localId=Object.keys(window.DaruyarProfileIds||{}).find(k=>window.DaruyarProfileIds[k]===match?.id);if(localId)window.DaruyarSelectProfile?.(localId);}
 }
 function showSignedOut(message='برای ادامه وارد حساب شو.') {
   window.DaruyarAccess=null;
