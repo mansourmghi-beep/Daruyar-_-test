@@ -98,7 +98,7 @@ async function openProfile(id){if(!state.profiles.some(p=>p.id===id)||!visiblePr
 
 await syncTakenForActiveProfile();
 
-window.DaruyarSelectProfile=(id)=>openProfile(id);
+window.DaruyarSelectProfile=async(id)=>{const target=state.profiles.find(p=>p.id===id);if(!target){announce("پروفایل محلی متناظر با حساب پیدا نشد؛ اطلاعات این گوشی حفظ شده است.",true);return false;}if(!visibleProfiles().some(p=>p.id===id)){announce("دسترسی این پروفایل هنوز تأیید نشده است؛ صفحهٔ اصلی باز نشد.",true);return false;}await openProfile(id);return !$("app").classList.contains("hidden");};
 function switchProfile(){$("app").classList.add("hidden");$("profileGate").classList.remove("hidden");renderProfiles()}
 function addProfile(){if(window.DaruyarAccess?.admin===false)return announce("افزودن عضو فقط برای ادمین مجاز است.",true);const name=$("newName").value.trim(),relation=$("newRelation").value.trim();if(!name||!relation)return announce("نام و نسبت خانوادگی را وارد کن.",true);const id=uid();if(!commit(s=>{s.profiles.push({id,name,relation});s.medications[id]=[]}))return;$("newName").value=$("newRelation").value="";renderProfiles()}
 function editProfile(id){if(window.DaruyarAccess?.admin===false)return announce("ویرایش پروفایل فقط برای ادمین مجاز است.",true);const p=state.profiles.find(x=>x.id===id);if(!p)return;const name=prompt("نام عضو خانواده",p.name);if(name===null)return;const relation=prompt("نسبت خانوادگی",p.relation);if(relation===null)return;if(!name.trim()||!relation.trim())return announce("نام و نسبت نمی‌توانند خالی باشند.",true);commit(s=>{const x=s.profiles.find(z=>z.id===id);x.name=name.trim();x.relation=relation.trim()});renderProfiles();render()}
@@ -367,7 +367,7 @@ async function showSignedIn(session) {
   document.getElementById('profiles').innerHTML='';
   // Render only the profiles allowed for this signed-in account.
   document.dispatchEvent(new CustomEvent('daruyar-access-updated'));
-  if(!admin && ownIds.length){const match=profiles.find(p=>String(p.id)===ownIds[0]);const localId=Object.keys(window.DaruyarProfileIds||{}).find(k=>window.DaruyarProfileIds[k]===match?.id);if(localId)window.DaruyarSelectProfile?.(localId);}
+  if(!admin && ownIds.length){const match=profiles.find(p=>String(p.id)===ownIds[0]);const localId=Object.keys(window.DaruyarProfileIds||{}).find(k=>window.DaruyarProfileIds[k]===match?.id);if(localId){const opened=await window.DaruyarSelectProfile?.(localId);if(!opened)checkStatus.textContent="حساب شناسایی شد، اما بازکردن پروفایل انجام نشد؛ لطفاً پیام خطای صفحه را بررسی کن.";}else{checkStatus.textContent="حساب شناسایی شد، اما شناسهٔ پروفایل در برنامه تعریف نشده است.";}}
 }
 function showSignedOut(message='برای ادامه وارد حساب شو.') {
   window.DaruyarAccess=null;
