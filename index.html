@@ -156,8 +156,12 @@ async function toggleTaken(key){
  try{
   const result=await window.DaruyarCloud.setTaken(profile,parts[2],parts[0],scheduledTime,nextTaken);
   if(!result?.ok)return announce("ثبت مصرف در سرور ناموفق بود: "+(result?.error||"خطای نامشخص"),true);
-  if(!commit(s=>{if(nextTaken)s.taken[key]=true;else delete s.taken[key]}))return;
+  if(nextTaken)state.taken[key]=true;else delete state.taken[key];
   renderToday();
+  if(!persist(clone(state))){
+   announce("مصرف در سرور ثبت شد و وضعیت روی صفحه تغییر کرد؛ اما ذخیرهٔ محلی گوشی ناموفق بود. ✓",true);
+   return;
+  }
   announce(nextTaken?"مصرف این نوبت با موفقیت ثبت شد. ✓":"ثبت مصرف این نوبت لغو شد. ✓");
  }catch(e){
   announce("خطا هنگام ثبت مصرف: "+(e?.message||String(e)),true);
@@ -208,7 +212,10 @@ async function enablePush(){
  const button=document.getElementById('enablePushBtn');if(button)button.disabled=true;
  pushStatus('در حال فعال‌سازی اعلان…');
  try{
-  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw new Error('مرورگر این گوشی اعلان وب را پشتیبانی نمی‌کند.');
+  const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const isStandalone=window.matchMedia?.('(display-mode: standalone)').matches||navigator.standalone===true;
+  if(isIOS&&!isStandalone)throw new Error('برای اعلان در آیفون، دارویار باید به صفحهٔ اصلی اضافه شده باشد. در Safari گزینهٔ Share سپس Add to Home Screen را بزن و بعد برنامه را از آیکن دارویار باز کن.');
+  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw new Error('این محیط امکان اعلان وب را ندارد. لینک را در Safari باز کن و اگر آیفون است، برنامه را از آیکن صفحهٔ اصلی اجرا کن.');
   const {data:{session}}=await supabase.auth.getSession();if(!session)throw new Error('ابتدا وارد حساب خانوادگی شو.');
   const profileId=activeCloudProfileId();if(!profileId)throw new Error('پروفایل فعال پیدا نشد؛ دوباره پروفایل را انتخاب کن.');
   let permission=Notification.permission;if(permission!=='granted')permission=await Notification.requestPermission();
