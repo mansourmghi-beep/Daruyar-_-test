@@ -105,7 +105,17 @@ function addProfile(){if(window.DaruyarAccess?.admin===false)return announce("ا
 function editProfile(id){if(window.DaruyarAccess?.admin===false)return announce("ویرایش پروفایل فقط برای ادمین مجاز است.",true);const p=state.profiles.find(x=>x.id===id);if(!p)return;const name=prompt("نام عضو خانواده",p.name);if(name===null)return;const relation=prompt("نسبت خانوادگی",p.relation);if(relation===null)return;if(!name.trim()||!relation.trim())return announce("نام و نسبت نمی‌توانند خالی باشند.",true);commit(s=>{const x=s.profiles.find(z=>z.id===id);x.name=name.trim();x.relation=relation.trim()});renderProfiles();render()}
 function setTab(tab){document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("hidden",x.id!==tab))}
 function timesOf(m){
- if(m.intervalHours&&m.startTime){const start=String(m.startTime).slice(0,5).split(":").map(Number),base=start[0]*60+start[1],step=Number(m.intervalHours)*60,out=[];for(let n=base;n<1440;n+=step)out.push(`${String(Math.floor(n/60)).padStart(2,"0")}:${String(n%60).padStart(2,"0")}`);return out}
+ if(m.intervalHours&&m.startTime){
+  const start=String(m.startTime).slice(0,5).split(":").map(Number);
+  const base=start[0]*60+start[1],step=Number(m.intervalHours)*60;
+  if(!Number.isInteger(base)||base<0||base>=1440||!Number.isInteger(step)||step<=0||step>1440)return [];
+  const out=[];
+  for(let n=0;n<1440;n+=step){
+   const minute=(base+n)%1440;
+   out.push(`${String(Math.floor(minute/60)).padStart(2,"0")}:${String(minute%60).padStart(2,"0")}`);
+  }
+  return out.sort();
+ }
  return [...new Set((Array.isArray(m.times)?m.times:[]).map(v=>String(v||"").slice(0,5)).filter(v=>/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(v)))]
 }
 function render(){const p=active();$("switchBtn").classList.toggle("hidden",window.DaruyarAccess?.admin===false);$("activeLabel").textContent=`${p.name} (${p.relation})`;renderPharmacy();renderPersonalPharmacy();renderMeds();renderToday();$("recordSummary").innerHTML=`<p>عضو فعال: <b>${esc(p.name)}</b></p><p>داروهای ثبت‌شده: ${meds().length}</p><p>اقلام داروخانهٔ مشترک: ${state.pharmacy.length}</p><p>ثبت مصرف امروز: ${Object.keys(state.taken).filter(k=>k.startsWith(today()+"|"+state.activeId+"|")).length}</p>`}
