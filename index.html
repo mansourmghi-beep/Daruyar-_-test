@@ -416,7 +416,9 @@ window.DaruyarCloud={
   return error?{ok:false,error:error.message}:{ok:true};
  }
 };
+let authViewToken=0;
 async function showSignedIn(session) {
+  const viewToken=++authViewToken;
   loginPanel.classList.add('hidden');
   accountPanel.classList.remove('hidden');
   accountEmail.textContent = session.user.email || 'حساب واردشده';
@@ -433,6 +435,7 @@ async function showSignedIn(session) {
   const { data, error } = await supabase
     .from('family_profiles')
     .select('id,name,relation,group_id,user_id');
+  if(viewToken!==authViewToken)return;
   if (error) {
     checkStatus.textContent = 'بررسی ناموفق: ' + error.message;
     return;
@@ -441,22 +444,29 @@ async function showSignedIn(session) {
   cloudProfiles = profiles;
   const groupIds=[...new Set(profiles.map(p=>p.group_id).filter(Boolean))];
   let admin=false;
-  for(const gid of groupIds){const {data:g}=await supabase.from('family_groups').select('created_by').eq('id',gid).maybeSingle();if(g?.created_by===session.user.id)admin=true;}
+  for(const gid of groupIds){
+    const {data:g}=await supabase.from('family_groups').select('created_by').eq('id',gid).maybeSingle();
+    if(viewToken!==authViewToken)return;
+    if(g?.created_by===session.user.id)admin=true;
+  }
   // Fallback: the creator lookup can be unavailable under some RLS/API configurations.
   // Confirm admin through the signed-in user's own membership row as well.
   if(!admin){
     const {data:members}=await supabase.from('family_members').select('group_id,role').eq('user_id',session.user.id);
+    if(viewToken!==authViewToken)return;
     if((members||[]).some(m=>groupIds.includes(String(m.group_id)) && String(m.role).toLowerCase()==='admin'))admin=true;
   }
+  if(viewToken!==authViewToken)return;
   const ownIds=profiles.filter(p=>p.user_id===session.user.id).map(p=>String(p.id));
   window.DaruyarAccess={admin,profileIds:admin?profiles.map(p=>String(p.id)):ownIds};
   checkStatus.textContent = 'بررسی موفق؛ پروفایل‌های مجاز: ' + (admin?profiles.length:ownIds.length) + (admin?' (ادمین)':'');
   document.getElementById('profiles').innerHTML='';
   // Render only the profiles allowed for this signed-in account.
   document.dispatchEvent(new CustomEvent('daruyar-access-updated'));
-  if(!admin && ownIds.length){const match=profiles.find(p=>String(p.id)===ownIds[0]);const localId=Object.keys(window.DaruyarProfileIds||{}).find(k=>window.DaruyarProfileIds[k]===match?.id);if(localId){const opened=await window.DaruyarSelectProfile?.(localId);if(!opened)checkStatus.textContent="حساب شناسایی شد، اما بازکردن پروفایل انجام نشد؛ لطفاً پیام خطای صفحه را بررسی کن.";}else{checkStatus.textContent="حساب شناسایی شد، اما شناسهٔ پروفایل در برنامه تعریف نشده است.";}}
+  if(!admin && ownIds.length){const match=profiles.find(p=>String(p.id)===ownIds[0]);const localId=Object.keys(window.DaruyarProfileIds||{}).find(k=>window.DaruyarProfileIds[k]===match?.id);if(localId){const opened=await window.DaruyarSelectProfile?.(localId);if(viewToken!==authViewToken)return;if(!opened)checkStatus.textContent="حساب شناسایی شد، اما بازکردن پروفایل انجام نشد؛ لطفاً پیام خطای صفحه را بررسی کن.";}else{checkStatus.textContent="حساب شناسایی شد، اما شناسهٔ پروفایل در برنامه تعریف نشده است.";}}
 }
 function showSignedOut(message='برای ادامه وارد حساب شو.') {
+  authViewToken++;
   window.DaruyarAccess=null;
   loginPanel.classList.remove('hidden');
   accountPanel.classList.add('hidden');
