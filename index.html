@@ -587,8 +587,8 @@ document.getElementById('requestEmailChangeBtn').addEventListener('click', async
   const {data:{user},error:sessionError}=await supabase.auth.getUser();
   if(sessionError||!user){status.textContent='نشست معتبر پیدا نشد؛ دوباره وارد حساب شو.';return;}
   const targets={
-    'e75d41a5-5e8b-443b-b649-ca39404c6903':'ali.ghanbari.b@gmail.com',
-    'a5ad23f7-9bf5-428f-a138-4bd51b5de2e3':'zinat.zoghian.b@gmail.com'
+    'e75d41a5-5e8b-443b-b649-ca39404c6903':'ali.ghanbari.d@gmail.com',
+    'a5ad23f7-9bf5-428f-a138-4bd51b5de2e3':'zinat.zoghian.d@gmail.com'
   };
   const expected=targets[user.id];
   if(!expected){status.textContent='این عملیات فقط برای حساب پدر یا مادر مجاز است؛ حساب ادمین تغییر نمی‌کند.';return;}
