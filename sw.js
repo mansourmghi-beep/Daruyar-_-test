@@ -5,7 +5,7 @@ self.addEventListener("push",event=>{
  let data={};
  try{data=event.data?event.data.json():{};}catch(e){data={body:event.data?event.data.text():"زمان مصرف دارو رسیده است."};}
  const title=data.title||"یادآوری دارویار 🔔";
- const options={body:data.body||"زمان مصرف داروی شما رسیده است.",icon:"./icon.svg",badge:"./icon.svg",tag:data.tag||"daruyar-reminder",renotify:false,data:{url:data.url||"./"}};
+ const options={body:data.body||"زمان مصرف داروی شما رسیده است.",icon:"./icon-192.png",badge:"./icon-192.png",tag:data.tag||"daruyar-reminder",renotify:false,data:{url:data.url||"./"}};
  event.waitUntil(self.registration.showNotification(title,options));
 });
 self.addEventListener("notificationclick",event=>{
