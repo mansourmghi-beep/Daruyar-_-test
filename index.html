@@ -153,6 +153,7 @@ async function openProfile(id){
 // Publish profile controls before any network wait, so the auth module can safely open the member profile.
 window.DaruyarSelectProfile=async(id)=>{const target=state.profiles.find(p=>p.id===id);if(!target){announce("پروفایل محلی متناظر با حساب پیدا نشد؛ اطلاعات این گوشی حفظ شده است.",true);return false;}if(!visibleProfiles().some(p=>p.id===id)){announce("دسترسی این پروفایل هنوز تأیید نشده است؛ صفحهٔ اصلی باز نشد.",true);return false;}await openProfile(id);return !$("app").classList.contains("hidden");};
 document.addEventListener("daruyar-access-updated",()=>{renderProfiles();render();});
+document.addEventListener("daruyar-access-updated",()=>{supabase.auth.getSession().then(({data})=>startTakenRealtime(data?.session?.user?.id));});
 syncTakenForActiveProfile().catch(e=>announce("همگام‌سازی وضعیت مصرف انجام نشد: "+(e?.message||String(e)),true));
 function switchProfile(){$("app").classList.add("hidden");$("profileGate").classList.remove("hidden");renderProfiles()}
 function addProfile(){if(window.DaruyarAccess?.admin===false)return announce("افزودن عضو فقط برای ادمین مجاز است.",true);const name=$("newName").value.trim(),relation=$("newRelation").value.trim();if(!name||!relation)return announce("نام و نسبت خانوادگی را وارد کن.",true);const id=uid();if(!commit(s=>{s.profiles.push({id,name,relation});s.medications[id]=[]}))return;$("newName").value=$("newRelation").value="";renderProfiles()}
@@ -482,6 +483,35 @@ window.DaruyarCloud={
   return error?{ok:false,error:error.message}:{ok:true};
  }
 };
+let takenRealtimeChannel=null;
+let takenRealtimeTimer=null;
+function stopTakenRealtime(){
+ if(takenRealtimeTimer){clearTimeout(takenRealtimeTimer);takenRealtimeTimer=null;}
+ if(takenRealtimeChannel){const old=takenRealtimeChannel;takenRealtimeChannel=null;supabase.removeChannel(old);}
+}
+function startTakenRealtime(userId){
+ stopTakenRealtime();
+ const access=window.DaruyarAccess;
+ if(!userId||!access||!Array.isArray(access.profileIds)||!access.profileIds.length)return;
+ const allowed=new Set(access.profileIds.map(String));
+ const channel=supabase.channel("daruyar-taken-"+String(userId))
+  .on("postgres_changes",{event:"*",schema:"public",table:"medication_taken"},payload=>{
+   const row=payload.new&&Object.keys(payload.new).length?payload.new:payload.old;
+   if(!row||!allowed.has(String(row.profile_id)))return;
+   const current=active();
+   const activeCloudId=current?.cloudProfileId||PROFILE_IDS[current?.id];
+   if(String(activeCloudId)!==String(row.profile_id)||String(row.dose_date)!==today())return;
+   if(takenRealtimeTimer)clearTimeout(takenRealtimeTimer);
+   takenRealtimeTimer=setTimeout(()=>{
+    takenRealtimeTimer=null;
+    if(window.DaruyarAccess&&state.activeId===current.id)syncTakenForActiveProfile();
+   },120);
+  })
+  .subscribe(status=>{
+   if(status==="CHANNEL_ERROR"||status==="TIMED_OUT")console.warn("Daruyar medication_taken realtime:",status);
+  });
+ takenRealtimeChannel=channel;
+}
 let authViewToken=0;
 async function showSignedIn(session) {
   const viewToken=++authViewToken;
@@ -537,6 +567,7 @@ async function showSignedIn(session) {
   if(!admin && ownIds.length){const match=profiles.find(p=>String(p.id)===ownIds[0]);const localId=Object.keys(window.DaruyarProfileIds||{}).find(k=>window.DaruyarProfileIds[k]===match?.id);if(localId){const opened=await window.DaruyarSelectProfile?.(localId);if(viewToken!==authViewToken)return;if(!opened)checkStatus.textContent="حساب شناسایی شد، اما بازکردن پروفایل انجام نشد؛ لطفاً پیام خطای صفحه را بررسی کن.";}else{checkStatus.textContent="حساب شناسایی شد، اما شناسهٔ پروفایل در برنامه تعریف نشده است.";}}
 }
 function showSignedOut(message='برای ادامه وارد حساب شو.') {
+  stopTakenRealtime();
   pushStatusToken++;
   authViewToken++;
   window.DaruyarAccess=null;
