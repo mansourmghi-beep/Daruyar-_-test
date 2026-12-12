@@ -27,7 +27,7 @@
 <button class="btn primary" id="cloudLoginBtn">ورود و بررسی اتصال</button>
 <p id="cloudStatus" class="muted" role="status">در حال آماده‌سازی اتصال…</p>
 </section>
-<section id="accountPanel" class="card hidden"><div class="row"><div><b>حساب کاربری</b><p id="accountEmail" class="muted"></p></div><button class="btn" id="cloudLogoutBtn">خروج از حساب</button></div><p class="muted">خروج فقط از حساب آنلاین انجام می‌شود و اطلاعات محلی این دستگاه را پاک نمی‌کند.</p></section>
+<section id="accountPanel" class="card hidden"><div class="row"><div><b>حساب کاربری</b><p id="accountEmail" class="muted"></p></div><button class="btn" id="cloudLogoutBtn">خروج از حساب</button></div><p class="muted">خروج فقط از حساب آنلاین انجام می‌شود و اطلاعات محلی این دستگاه را پاک نمی‌کند.</p><div id="parentEmailChange" class="card hidden"><h3>تغییر ایمیل این حساب</h3><p class="muted">این بخش فقط برای حساب پدر و مادر فعال است. پس از ثبت، ایمیل تأیید از طرف Supabase به نشانی جدید ارسال می‌شود؛ تا زمان تأیید، از حساب خارج نشو.</p><input class="field" id="newAccountEmail" type="email" autocomplete="email" placeholder="ایمیل جدید"><button class="btn primary" id="requestEmailChangeBtn">ثبت ایمیل جدید و ارسال تأیید</button><p class="muted" id="emailChangeStatus" role="status"></p></div></section>
 <section id="profileGate" class="card hidden"><h2>انتخاب پروفایل</h2><p id="profileCheckStatus" class="muted" role="status">در انتظار بررسی دسترسی پروفایل‌ها…</p><p class="muted">انتخاب پروفایل فقط مشخص می‌کند داروهای کدام عضو را می‌بینی. دارویار دو بخش دارد: داروخانهٔ خانوادگیِ مشترک و داروخانهٔ شخصیِ جداگانه برای هر عضو.</p><div id="profiles" class="stock-grid"></div><div class="card"><h3>افزودن عضو خانواده</h3><input class="field" id="newName" placeholder="نام عضو خانواده"><input class="field" id="newRelation" placeholder="نسبت خانوادگی"><button class="btn primary" id="addProfileBtn">افزودن پروفایل</button></div></section>
 <div id="app" class="hidden">
 <div class="card row"><div><small>پروفایل فعال</small><br><b id="activeLabel"></b></div><button class="btn" id="switchBtn">تغيير پروفایل</button></div>
@@ -523,6 +523,9 @@ async function showSignedIn(session) {
   loginPanel.classList.add('hidden');
   accountPanel.classList.remove('hidden');
   accountEmail.textContent = session.user.email || 'حساب واردشده';
+  const parentEmailChange=document.getElementById('parentEmailChange');
+  const isParentAccount=session.user.id==='e75d41a5-5e8b-443b-b649-ca39404c6903'||session.user.id==='a5ad23f7-9bf5-428f-a138-4bd51b5de2e3';
+  parentEmailChange?.classList.toggle('hidden',!isParentAccount);
   profileGate.classList.remove('hidden');
   statusLine.textContent = 'ورود انجام شد.';
   const checkStatus = document.getElementById('profileCheckStatus');
@@ -577,6 +580,28 @@ function showSignedOut(message='برای ادامه وارد حساب شو.') {
   appPanel.classList.add('hidden');
   statusLine.textContent = message;
 }
+document.getElementById('requestEmailChangeBtn').addEventListener('click', async () => {
+  const status=document.getElementById('emailChangeStatus');
+  const button=document.getElementById('requestEmailChangeBtn');
+  const newEmail=document.getElementById('newAccountEmail').value.trim().toLowerCase();
+  const {data:{user},error:sessionError}=await supabase.auth.getUser();
+  if(sessionError||!user){status.textContent='نشست معتبر پیدا نشد؛ دوباره وارد حساب شو.';return;}
+  const targets={
+    'e75d41a5-5e8b-443b-b649-ca39404c6903':'ali.ghanbari.b@gmail.com',
+    'a5ad23f7-9bf5-428f-a138-4bd51b5de2e3':'zinat.zoghian.b@gmail.com'
+  };
+  const expected=targets[user.id];
+  if(!expected){status.textContent='این عملیات فقط برای حساب پدر یا مادر مجاز است؛ حساب ادمین تغییر نمی‌کند.';return;}
+  if(newEmail!==expected){status.textContent='برای این حساب، نشانی موردنظر باید دقیقاً وارد شود: '+expected;return;}
+  if(newEmail===String(user.email||'').toLowerCase()){status.textContent='این ایمیل از قبل روی حساب ثبت شده است.';return;}
+  button.disabled=true;status.textContent='در حال درخواست تغییر ایمیل و ارسال پیام تأیید…';
+  try{
+    const {error}=await supabase.auth.updateUser({email:newEmail});
+    if(error)throw error;
+    status.textContent='درخواست ثبت شد. صندوق ورودی ایمیل جدید را باز کن و لینک تأیید Supabase را بزن. تا قبل از تأیید، از حساب خارج نشو.';
+  }catch(e){status.textContent='درخواست انجام نشد: '+(e?.message||String(e));}
+  finally{button.disabled=false;}
+});
 document.getElementById('cloudLogoutBtn').addEventListener('click', async () => {
   if (!confirm('از حساب آنلاین خارج شوی؟ اطلاعات محلی این دستگاه پاک نمی‌شود.')) return;
   statusLine.textContent = 'در حال خروج…';
