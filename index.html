@@ -103,6 +103,7 @@ async function syncTakenForActiveProfile(){
   }
  }
 }
+window.DaruyarSyncTaken=()=>syncTakenForActiveProfile();
 async function openProfile(id){
  if(!state.profiles.some(p=>p.id===id)||!visibleProfiles().some(p=>p.id===id))return;
  const targetProfile=state.profiles.find(p=>p.id===id);
@@ -498,13 +499,10 @@ function startTakenRealtime(userId){
   .on("postgres_changes",{event:"*",schema:"public",table:"medication_taken"},payload=>{
    const row=payload.new&&Object.keys(payload.new).length?payload.new:payload.old;
    if(!row||!allowed.has(String(row.profile_id)))return;
-   const current=active();
-   const activeCloudId=current?.cloudProfileId||PROFILE_IDS[current?.id];
-   if(String(activeCloudId)!==String(row.profile_id)||String(row.dose_date)!==today())return;
    if(takenRealtimeTimer)clearTimeout(takenRealtimeTimer);
    takenRealtimeTimer=setTimeout(()=>{
     takenRealtimeTimer=null;
-    if(window.DaruyarAccess&&state.activeId===current.id)syncTakenForActiveProfile();
+    if(window.DaruyarAccess)window.DaruyarSyncTaken?.();
    },120);
   })
   .subscribe(status=>{
