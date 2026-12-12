@@ -219,7 +219,9 @@ async function savePersonalStock(){
  if(window.DaruyarAccess?.admin===false && target.id!==state.activeId)return announce("فقط موجودی شخصی خودت را می‌توانی تغییر بدهی.",true);
  const name=$("personalStockName").value.trim(); if(!name)return announce("نام دارو را وارد کن.",true);
  const obj={id:editingPersonalStock||crypto.randomUUID(),name,qty:$("personalStockQty").value,expiry:$("personalStockExpiry").value};
- const r=await window.DaruyarCloud?.savePersonalPharmacy?.(target,obj);
+ let r;
+ try{r=await window.DaruyarCloud?.savePersonalPharmacy?.(target,obj);}
+ catch(e){return announce("ذخیرهٔ داروخانهٔ شخصی انجام نشد: "+(e?.message||String(e)),true);}
  if(!r?.ok)return announce("ذخیرهٔ آنلاین انجام نشد: "+(r?.error||"اتصال آماده نیست"),true);
  $("personalStockName").value=$("personalStockQty").value=$("personalStockExpiry").value="";
  editingPersonalStock=null;$("savePersonalStockBtn").textContent="افزودن به داروخانهٔ شخصی";$("cancelPersonalStockBtn").classList.add("hidden");
@@ -234,7 +236,9 @@ function editPersonalStock(id){
 async function deletePersonalStock(id){
  const target=personalTargetProfile();if(window.DaruyarAccess?.admin===false && target.id!==state.activeId)return;
  if(!confirm("این دارو از موجودی شخصی حذف شود؟"))return;
- const r=await window.DaruyarCloud?.deletePersonalPharmacy?.(target,id);
+ let r;
+ try{r=await window.DaruyarCloud?.deletePersonalPharmacy?.(target,id);}
+ catch(e){return announce("حذف دارو از موجودی شخصی انجام نشد: "+(e?.message||String(e)),true);}
  if(!r?.ok)return announce("حذف آنلاین انجام نشد: "+(r?.error||"خطای نامشخص"),true);
  await loadPersonalPharmacy();announce("دارو از موجودی شخصی حذف شد.");
 }
@@ -244,9 +248,9 @@ function resetMedForm(){$("medName").value=$("medDose").value=$("medStart").valu
 async function saveMed(){const targetProfile=active(),targetProfileId=state.activeId;const name=$("medName").value.trim(),dose=$("medDose").value.trim(),startTime=$("time1").value,intervalHours=$("intervalHours").value,times=[startTime].filter(Boolean);if(!name)return announce("نام دارو را وارد کن.",true);if(!startTime)return announce("ساعت نوبت اول را انتخاب کن.",true);const obj={id:editingMed||uid(),name,dose,times,intervalHours,startTime,start:$("medStart").value,info:$("medInfo").value.trim(),sourceStockId:$("stockChoice").value||null};if(!commit(s=>{const arr=s.medications[targetProfileId]||(s.medications[targetProfileId]=[]);if(editingMed){const i=arr.findIndex(m=>m.id===editingMed);if(i<0)throw new Error("دارو پیدا نشد");arr[i]=obj}else arr.push(obj)}))return;resetMedForm();render();if(window.DaruyarCloud?.saveMed){try{const saved=await window.DaruyarCloud.saveMed(targetProfile,obj);if(saved?.ok){commit(s=>{const arr=s.medications[targetProfileId]||[];const i=arr.findIndex(m=>m.id===obj.id);if(i>=0){arr[i].id=saved.id;arr[i].cloudId=saved.id;}});if(state.activeId===targetProfileId)render();announce("دارو در گوشی و Supabase ذخیره شد.")}else announce('دارو روی گوشی ذخیره شد، اما همگام‌سازی آنلاین ناموفق بود: '+(saved?.error||'خطای نامشخص'),true)}catch(e){announce('دارو روی گوشی ذخیره شد، اما همگام‌سازی آنلاین ناموفق بود: '+(e.message||e),true)}}else announce("دارو روی گوشی ذخیره شد؛ اتصال آنلاین آماده نیست.",true)}function editMed(id){const m=meds().find(x=>x.id===id);if(!m)return;editingMed=id;$("medName").value=m.name;$("medDose").value=m.dose||"";$("medStart").value=m.start||"";$("medInfo").value=m.info||"";$("time1").value=m.startTime||timesOf(m)[0]||"08:00";$("intervalHours").value=m.intervalHours||"";$("stockChoice").value=m.sourceStockId||"";$("saveMedBtn").textContent="ذخیرهٔ ویرایش";$("cancelMedBtn").classList.remove("hidden");setTab("meds");window.scrollTo({top:0,behavior:"smooth"})}
 async function deleteMed(id){const targetProfile=active(),targetProfileId=state.activeId;if(!confirm("این دارو از فهرست این عضو حذف شود؟"))return;const target=(state.medications[targetProfileId]||[]).find(m=>m.id===id);commit(s=>{s.medications[targetProfileId]=(s.medications[targetProfileId]||[]).filter(m=>m.id!==id);Object.keys(s.taken).forEach(k=>{if(k.includes("|"+targetProfileId+"|"+id+"|"))delete s.taken[k]})});if(state.activeId===targetProfileId)render();if(target&&window.DaruyarCloud?.deleteMed&&(target.cloudId||isUuid(target.id))){try{const result=await window.DaruyarCloud.deleteMed(targetProfile,target.cloudId||target.id);if(!result?.ok)announce('از گوشی حذف شد، اما حذف آنلاین ناموفق بود: '+(result?.error||'خطای نامشخص'),true)}catch(e){announce('از گوشی حذف شد، اما حذف آنلاین ناموفق بود: '+(e.message||e),true)}}}function fillFromStock(){const s=state.pharmacy.find(x=>x.id===$("stockChoice").value);if(s)$("medName").value=s.name}
 function resetStockForm(){$("stockName").value=$("stockQty").value=$("stockExpiry").value=$("stockOwner").value="";editingStock=null;$("saveStockBtn").textContent="ثبت در داروخانه";$("cancelStockBtn").classList.add("hidden")}
-async function saveStock(){if(!isAdmin())return announce("مدیریت داروخانه فقط برای مدیر فعال است.",true);const name=$("stockName").value.trim();if(!name)return announce("نام دارو را وارد کن.",true);const obj={id:editingStock||uid(),name,qty:$("stockQty").value,expiry:$("stockExpiry").value,owner:$("stockOwner").value.trim()};if(!commit(s=>{if(editingStock){const i=s.pharmacy.findIndex(x=>x.id===editingStock);if(i<0)throw new Error("قلم پیدا نشد");s.pharmacy[i]=obj}else s.pharmacy.push(obj)}))return;resetStockForm();render();if(window.DaruyarCloud?.saveStock){const result=await window.DaruyarCloud.saveStock(obj);if(!result?.ok){announce("در گوشی ذخیره شد، اما ذخیرهٔ آنلاین ناموفق بود: "+(result?.error||"خطای نامشخص"),true);return;}if(result.id&&obj.id!==result.id)commit(s=>{const x=s.pharmacy.find(z=>z.id===obj.id);if(x)x.id=result.id});render();announce("داروخانه در گوشی و Supabase ذخیره شد.")}else announce("داروخانه در گوشی ذخیره شد؛ اتصال آنلاین آماده نیست.",true)}
+async function saveStock(){if(!isAdmin())return announce("مدیریت داروخانه فقط برای مدیر فعال است.",true);const name=$("stockName").value.trim();if(!name)return announce("نام دارو را وارد کن.",true);const obj={id:editingStock||uid(),name,qty:$("stockQty").value,expiry:$("stockExpiry").value,owner:$("stockOwner").value.trim()};if(!commit(s=>{if(editingStock){const i=s.pharmacy.findIndex(x=>x.id===editingStock);if(i<0)throw new Error("قلم پیدا نشد");s.pharmacy[i]=obj}else s.pharmacy.push(obj)}))return;resetStockForm();render();if(window.DaruyarCloud?.saveStock){let result;try{result=await window.DaruyarCloud.saveStock(obj)}catch(e){announce("در گوشی ذخیره شد، اما ارتباط با سرور برقرار نشد: "+(e?.message||String(e)),true);return;}if(!result?.ok){announce("در گوشی ذخیره شد، اما ذخیرهٔ آنلاین ناموفق بود: "+(result?.error||"خطای نامشخص"),true);return;}if(result.id&&obj.id!==result.id)commit(s=>{const x=s.pharmacy.find(z=>z.id===obj.id);if(x)x.id=result.id});render();announce("داروخانه در گوشی و Supabase ذخیره شد.")}else announce("داروخانه در گوشی ذخیره شد؛ اتصال آنلاین آماده نیست.",true)}
 function editStock(id){if(!isAdmin())return announce("اجازهٔ ویرایش داروخانه را نداری.",true);const x=state.pharmacy.find(s=>s.id===id);if(!x)return;editingStock=id;$("stockName").value=x.name;$("stockQty").value=x.qty||"";$("stockExpiry").value=x.expiry||"";$("stockOwner").value=x.owner||"";$("saveStockBtn").textContent="ذخیرهٔ ویرایش";$("cancelStockBtn").classList.remove("hidden");setTab("pharmacy")}
-async function deleteStock(id){if(!isAdmin())return announce("اجازهٔ حذف داروخانه را نداری.",true);if(!confirm("این دارو از داروخانهٔ مشترک حذف شود؟"))return;commit(s=>s.pharmacy=s.pharmacy.filter(x=>x.id!==id));render();if(window.DaruyarCloud?.deleteStock){const result=await window.DaruyarCloud.deleteStock(id);if(!result?.ok)announce("از گوشی حذف شد، اما حذف آنلاین ناموفق بود: "+(result?.error||"خطای نامشخص"),true)}}
+async function deleteStock(id){if(!isAdmin())return announce("اجازهٔ حذف داروخانه را نداری.",true);if(!confirm("این دارو از داروخانهٔ مشترک حذف شود؟"))return;commit(s=>s.pharmacy=s.pharmacy.filter(x=>x.id!==id));render();if(window.DaruyarCloud?.deleteStock){try{const result=await window.DaruyarCloud.deleteStock(id);if(!result?.ok)announce("از گوشی حذف شد، اما حذف آنلاین ناموفق بود: "+(result?.error||"خطای نامشخص"),true)}catch(e){announce("از گوشی حذف شد، اما ارتباط برای حذف آنلاین برقرار نشد: "+(e?.message||String(e)),true)}}}
 async function toggleTaken(key){
  const wasTaken=!!state.taken[key],nextTaken=!wasTaken;
  const parts=String(key||"").split("|");
@@ -399,10 +403,17 @@ window.DaruyarCloud={
   if(!uuidRe.test(String(medicationId)))return {ok:false,error:'شناسهٔ دارو برای همگام‌سازی معتبر نیست'};
   const normalizedTime=String(scheduledTime||"").slice(0,5);
   if(!/^([01][0-9]|2[0-3]):[0-5][0-9]$/.test(normalizedTime))return {ok:false,error:'قالب ساعت نوبت معتبر نیست'};
-  const query=await supabase.from('medication_taken').select('id').eq('profile_id',p.id).eq('medication_id',medicationId).eq('dose_date',doseDate).eq('scheduled_time',normalizedTime).maybeSingle();
-  if(query.error)return {ok:false,error:query.error.message};
-  if(taken){if(query.data)return {ok:true};const {error}=await supabase.from('medication_taken').insert({profile_id:p.id,medication_id:medicationId,dose_date:doseDate,scheduled_time:normalizedTime,taken:true});return error?{ok:false,error:error.message}:{ok:true};}
-  if(!query.data)return {ok:true};const {error}=await supabase.from('medication_taken').delete().eq('id',query.data.id);return error?{ok:false,error:error.message}:{ok:true};
+  if(taken){
+   const {error}=await supabase.from('medication_taken').upsert(
+    {profile_id:p.id,medication_id:medicationId,dose_date:doseDate,scheduled_time:normalizedTime,taken:true},
+    {onConflict:'profile_id,medication_id,dose_date,scheduled_time'}
+   );
+   return error?{ok:false,error:error.message}:{ok:true};
+  }
+  const {error}=await supabase.from('medication_taken').delete()
+   .eq('profile_id',p.id).eq('medication_id',medicationId)
+   .eq('dose_date',doseDate).eq('scheduled_time',normalizedTime);
+  return error?{ok:false,error:error.message}:{ok:true};
  }
 };
 async function showSignedIn(session) {
