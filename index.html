@@ -74,8 +74,10 @@ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&l
 function visibleProfiles(){const access=window.DaruyarAccess;if(!access||access.admin)return state.profiles;return state.profiles.filter(p=>access.profileIds?.includes(p.cloudProfileId||({me:"b1df45e2-402b-4b19-b534-b5626955f8dc",father:"af1b164e-974a-4dcb-a3a4-933ce8c60c43",mother:"399a1f81-f9fa-413e-a7ca-a0f742589473"}[p.id])))}
 function renderProfiles(){const admin=window.DaruyarAccess?.admin===true;$("profiles").innerHTML=visibleProfiles().map(p=>`<div class="stock-item"><button class="profile-button" data-choose="${esc(p.id)}"><b>${esc(p.name)}</b><small>${esc(p.relation)}</small></button>${admin?`<button class="btn" data-edit-profile="${esc(p.id)}">ویرایش نام/نسبت</button>`:""}</div>`).join("");const addBox=$("addProfileBtn")?.parentElement;if(addBox)addBox.classList.toggle("hidden",!admin)}
 let takenSyncInFlight=false;
+let takenSyncRequested=false;
 async function syncTakenForActiveProfile(){
- if(takenSyncInFlight||!window.DaruyarCloud?.loadTaken||!window.DaruyarAccess)return;
+ if(!window.DaruyarCloud?.loadTaken||!window.DaruyarAccess)return;
+ if(takenSyncInFlight){takenSyncRequested=true;return;}
  const profileId=state.activeId,profile=active(),doseDate=today();
  takenSyncInFlight=true;
  try{
@@ -93,7 +95,13 @@ async function syncTakenForActiveProfile(){
   }
   if(persist(next))render();
  }catch(e){announce("همگام‌سازی وضعیت مصرف انجام نشد: "+(e.message||e),true)}
- finally{takenSyncInFlight=false;if(state.activeId!==profileId)syncTakenForActiveProfile();}
+ finally{
+  takenSyncInFlight=false;
+  if(takenSyncRequested||state.activeId!==profileId){
+   takenSyncRequested=false;
+   syncTakenForActiveProfile();
+  }
+ }
 }
 async function openProfile(id){
  if(!state.profiles.some(p=>p.id===id)||!visibleProfiles().some(p=>p.id===id))return;
@@ -139,6 +147,7 @@ async function openProfile(id){
    }else announce("دریافت آنلاین داروها ناموفق بود؛ اطلاعات محلی حفظ شد: "+(result?.error||"خطای نامشخص"),true);
   }catch(e){announce("دریافت داروهای آنلاین انجام نشد؛ اطلاعات محلی حفظ شد: "+(e.message||e),true);}
  }
+ if(state.activeId===id)syncTakenForActiveProfile();
 }
 
 // Publish profile controls before any network wait, so the auth module can safely open the member profile.
