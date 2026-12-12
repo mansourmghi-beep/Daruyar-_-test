@@ -419,6 +419,11 @@ window.DaruyarCloud={
 let authViewToken=0;
 async function showSignedIn(session) {
   const viewToken=++authViewToken;
+  // Never carry the previous account's profile access into a new auth check.
+  window.DaruyarAccess=null;
+  appPanel.classList.add('hidden');
+  document.getElementById('profiles').innerHTML='';
+  document.getElementById('addProfileBtn').parentElement.classList.add('hidden');
   loginPanel.classList.add('hidden');
   accountPanel.classList.remove('hidden');
   accountEmail.textContent = session.user.email || 'حساب واردشده';
