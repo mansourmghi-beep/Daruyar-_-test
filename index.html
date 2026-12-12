@@ -596,7 +596,7 @@ document.getElementById('requestEmailChangeBtn').addEventListener('click', async
   if(newEmail===String(user.email||'').toLowerCase()){status.textContent='این ایمیل از قبل روی حساب ثبت شده است.';return;}
   button.disabled=true;status.textContent='در حال درخواست تغییر ایمیل و ارسال پیام تأیید…';
   try{
-    const {error}=await supabase.auth.updateUser({email:newEmail});
+    const {error}=await supabase.auth.updateUser({email:newEmail},{emailRedirectTo:'https://mansourmghi-beep.github.io/Daruyar-_-test/'});
     if(error)throw error;
     status.textContent='درخواست ثبت شد. صندوق ورودی ایمیل جدید را باز کن و لینک تأیید Supabase را بزن. تا قبل از تأیید، از حساب خارج نشو.';
   }catch(e){status.textContent='درخواست انجام نشد: '+(e?.message||String(e));}
