@@ -153,7 +153,7 @@ async function openProfile(id){
 // Publish profile controls before any network wait, so the auth module can safely open the member profile.
 window.DaruyarSelectProfile=async(id)=>{const target=state.profiles.find(p=>p.id===id);if(!target){announce("پروفایل محلی متناظر با حساب پیدا نشد؛ اطلاعات این گوشی حفظ شده است.",true);return false;}if(!visibleProfiles().some(p=>p.id===id)){announce("دسترسی این پروفایل هنوز تأیید نشده است؛ صفحهٔ اصلی باز نشد.",true);return false;}await openProfile(id);return !$("app").classList.contains("hidden");};
 document.addEventListener("daruyar-access-updated",()=>{renderProfiles();render();});
-document.addEventListener("daruyar-access-updated",()=>{supabase.auth.getSession().then(({data})=>startTakenRealtime(data?.session?.user?.id));});
+document.addEventListener("daruyar-access-updated",()=>{supabase.auth.getSession().then(({data})=>window.DaruyarStartTakenRealtime?.(data?.session?.user?.id));});
 syncTakenForActiveProfile().catch(e=>announce("همگام‌سازی وضعیت مصرف انجام نشد: "+(e?.message||String(e)),true));
 function switchProfile(){$("app").classList.add("hidden");$("profileGate").classList.remove("hidden");renderProfiles()}
 function addProfile(){if(window.DaruyarAccess?.admin===false)return announce("افزودن عضو فقط برای ادمین مجاز است.",true);const name=$("newName").value.trim(),relation=$("newRelation").value.trim();if(!name||!relation)return announce("نام و نسبت خانوادگی را وارد کن.",true);const id=uid();if(!commit(s=>{s.profiles.push({id,name,relation});s.medications[id]=[]}))return;$("newName").value=$("newRelation").value="";renderProfiles()}
@@ -512,6 +512,7 @@ function startTakenRealtime(userId){
   });
  takenRealtimeChannel=channel;
 }
+window.DaruyarStartTakenRealtime=startTakenRealtime;
 let authViewToken=0;
 async function showSignedIn(session) {
   const viewToken=++authViewToken;
