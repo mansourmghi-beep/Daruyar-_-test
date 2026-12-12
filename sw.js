@@ -11,8 +11,13 @@ self.addEventListener("push",event=>{
 self.addEventListener("notificationclick",event=>{
  event.notification.close();
  const target=new URL(event.notification.data?.url||"./",self.registration.scope).href;
- event.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(list=>{
-  for(const client of list){if("focus" in client)return client.focus();}
+ event.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(async list=>{
+  for(const client of list){
+   if("focus" in client){
+    if("navigate" in client && client.url!==target){try{await client.navigate(target);}catch(e){}}
+    return client.focus();
+   }
+  }
   return self.clients.openWindow?self.clients.openWindow(target):undefined;
  }));
 });
